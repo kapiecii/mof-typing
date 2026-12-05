@@ -4022,8 +4022,8 @@ class MofuTypingApp {
     document.getElementById("typing-speech-bubble").textContent =
       "ローマ字でキーをおしてね！エゾリスが走るよ🐿️";
 
-    // 音声読み上げ
-    speakText(`${q.kanji}。${q.sentence}`, this.storage.settings.speech);
+    // 音声読み上げ（読み間違い防止のため読みがなを使用）
+    speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, this.storage.settings.speech);
 
     this.updateTypingView();
   }
@@ -4612,7 +4612,7 @@ class MofuTypingApp {
     document.getElementById("typing-speak-btn").addEventListener("click", (e) => {
       e.currentTarget.blur();
       const q = this.activeQuestions[this.currentQIndex];
-      if (q) speakText(`${q.kanji}。${q.sentence}`, true);
+      if (q) speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, true);
     });
 
     document.getElementById("typing-toggle-iframe-mode").addEventListener("click", (e) => {
