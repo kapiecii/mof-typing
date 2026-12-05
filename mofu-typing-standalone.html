@@ -751,16 +751,76 @@ html, body {
 }
 
 .dict-kanji-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-cream);
   border: 2.5px solid var(--aux-beige);
   border-radius: var(--radius-lg);
   padding: 12px;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+.dict-kanji-card.rank-bronze {
+  background: linear-gradient(160deg, #FFFDF8 0%, #F8EBDC 100%);
+  border-color: #C98E5B;
+}
+
+.dict-kanji-card.rank-silver {
+  background: linear-gradient(160deg, #FFFFFF 0%, #EAEFF5 100%);
+  border-color: #9FB2C6;
+  box-shadow: 0 2px 8px rgba(120, 145, 175, 0.18);
+}
+
+.dict-kanji-card.rank-gold {
+  background: linear-gradient(155deg, #FFFDF0 0%, #FFEFA8 55%, #FFE07D 100%);
+  border-color: #E5A924;
+  box-shadow: 0 3px 12px rgba(229, 169, 36, 0.3);
+}
+
+.dict-kanji-card.rank-rainbow {
+  background: linear-gradient(135deg, #FFF5F8 0%, #FFF9DC 28%, #E7FBEA 55%, #E7F3FF 80%, #F5ECFF 100%);
+  border-color: #D28AE8;
+  box-shadow: 0 4px 14px rgba(185, 118, 224, 0.32);
+}
+
+.dict-kanji-card.rank-gold::after,
+.dict-kanji-card.rank-rainbow::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: cardShimmer 3.2s infinite ease-in-out;
+}
+
+.dict-rank-summary {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rank-summary-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-cream);
+  border: 1.5px solid var(--aux-beige);
+  color: var(--text-brown-dark);
 }
 
 .dict-kanji-card:hover {
@@ -807,6 +867,85 @@ html, body {
 .mastery-chip.m-0 {
   background: #F3EFEA;
   color: #8E7F72;
+}
+
+.mastery-chip.r-5 {
+  background: linear-gradient(90deg, #FFE4F0, #FFF3C4, #DFF7E3, #E0F0FF);
+  color: #6B3480;
+  border-color: #C482E0;
+}
+
+.mastery-chip.r-4 {
+  background: #FFF1B8;
+  color: #8E5B00;
+  border-color: #E3A723;
+}
+
+.mastery-chip.r-3 {
+  background: #E8EFF7;
+  color: #3D556E;
+  border-color: #9FB2C6;
+}
+
+.mastery-chip.r-2 {
+  background: #F5E5D5;
+  color: #7A4B23;
+  border-color: #C98E5B;
+}
+
+.mastery-chip.r-1 {
+  background: #E5F5E8;
+  color: #2E6F3E;
+  border-color: #88C594;
+}
+
+/* Acorn Stamp Card (Home) */
+.stamp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.stamp-slot {
+  height: 44px;
+  border-radius: 12px;
+  border: 2px dashed var(--aux-beige);
+  background: var(--bg-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  position: relative;
+}
+
+.stamp-slot.filled {
+  border-style: solid;
+  border-color: #D99A57;
+  background: linear-gradient(150deg, #FFF9EB 0%, #FFE7B8 100%);
+  color: #7A4B23;
+}
+
+.stamp-slot.milestone {
+  border-color: #E5A924;
+}
+
+.stamp-slot-num {
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.stamp-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-brown);
 }
 
 /* Care Screen Shop & Items */
@@ -951,6 +1090,24 @@ html, body {
   animation: gentleBounce 2s infinite ease-in-out;
 }
 
+@keyframes cardShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  55%, 100% {
+    transform: translateX(220%) skewX(-22deg);
+  }
+}
+
+@keyframes rainbowGlow {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1035,6 +1192,18 @@ html, body {
             <button type="button" class="btn btn-green" id="home-Quick5-btn" style="width: 100%; margin-top: 12px;">
               ⚡ すぐにはじめる（おすすめ5問）
             </button>
+          </div>
+
+          <div class="mofu-card" style="padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h2 class="mofu-card-title" style="margin-bottom: 0; font-size: 1.15rem;">📔 どんぐりスタンプ帳</h2>
+              <span class="metric-chip" id="home-stamp-total">累計 0 こ</span>
+            </div>
+            <div class="stamp-card-grid" id="home-stamp-grid"></div>
+            <div class="stamp-meta-row">
+              <span id="home-stamp-today-hint">きょう あと5問クリアでスタンプ！</span>
+              <span id="home-stamp-next-milestone" style="color: var(--accent-orange-dark);">つぎのごほうび: 5こで 🎩 どんぐりベレー帽</span>
+            </div>
           </div>
 
           <div class="mofu-card">
@@ -1267,9 +1436,11 @@ html, body {
               </div>
             </div>
 
+            <div id="res-stamp-banner" style="display: none; margin-top: 12px; background: linear-gradient(135deg, #FFF7DC 0%, #FFE7A8 100%); border: 2px solid #E5A924; border-radius: 12px; padding: 10px 14px; font-weight: 900; color: #7A4B00;"></div>
+
             <div style="margin-top: 12px; background: var(--sub-leaf-light); border-radius: 12px; padding: 10px 14px;">
-              <div style="font-size: 0.82rem; color: var(--main-green-dark); font-weight: 800;">🌱 新しく学んだ漢字</div>
-              <div id="res-new-kanji" style="font-size: 1.2rem; font-weight: 900; margin-top: 2px;">愛 ・ 案</div>
+              <div style="font-size: 0.82rem; color: var(--main-green-dark); font-weight: 800;">🌱 新しく学んだ漢字 ／ ✨ ランクアップした漢字</div>
+              <div id="res-new-kanji" style="font-size: 1.1rem; font-weight: 900; margin-top: 2px;">愛 ・ 案</div>
             </div>
 
             <div style="margin-top: 12px;">
@@ -1357,12 +1528,15 @@ html, body {
           <span class="metric-chip" id="dict-count-label">202 / 202 漢字</span>
         </div>
 
+        <div class="dict-rank-summary" id="dict-rank-summary"></div>
+
         <div class="dict-toolbar">
           <div class="dict-filter-tabs">
             <button type="button" class="choice-btn selected" data-dict-filter="all">すべて</button>
             <button type="button" class="choice-btn" data-dict-filter="unlearned">未学習</button>
             <button type="button" class="choice-btn" data-dict-filter="learning">学習中</button>
             <button type="button" class="choice-btn" data-dict-filter="mastered">習得済み</button>
+            <button type="button" class="choice-btn" data-dict-filter="gold">🥇 きん・にじ</button>
             <button type="button" class="choice-btn" data-dict-filter="weak">苦手な漢字</button>
           </div>
 
@@ -1734,7 +1908,29 @@ const STORAGE_KEYS = {
   SETTINGS: "mofu_settings",
 };
 
-const SCHEMA_VERSION = "1.1";
+const SCHEMA_VERSION = "1.2";
+
+const DAILY_STAMP_TARGET = 5;
+
+const STAMP_MILESTONES = [
+  { count: 5, bonusPoints: 100, rewardType: "hat", rewardId: "beret", rewardName: "🎩 どんぐりベレー帽" },
+  { count: 10, bonusPoints: 150, rewardType: "room", rewardId: "lantern", rewardName: "🌙 ほしぞらランプ" },
+  { count: 15, bonusPoints: 200, rewardType: "wheel", rewardId: "rainbow_wheel", rewardName: "🌈 にじいろ回し車" },
+  { count: 20, bonusPoints: 300, rewardType: "hat", rewardId: "wizard", rewardName: "🧙 森のまほう帽子" },
+];
+
+function getNextStampMilestone(currentCount) {
+  const fixed = STAMP_MILESTONES.find((m) => m.count > currentCount);
+  if (fixed) return fixed;
+  const nextCount = (Math.floor(currentCount / 5) + 1) * 5;
+  return {
+    count: nextCount,
+    bonusPoints: 150,
+    rewardType: "points",
+    rewardId: null,
+    rewardName: "🌰 特別ボーナス +150pt",
+  };
+}
 
 function getTodayStr() {
   const d = new Date();
@@ -1752,6 +1948,8 @@ function getDefaultState() {
       totalClearedQuestions: 0,
       todayDate: getTodayStr(),
       todayCount: 0,
+      stampDates: [],
+      claimedMilestones: [],
     },
     character: {
       version: SCHEMA_VERSION,
@@ -1772,6 +1970,7 @@ function getDefaultState() {
         walnut: 0,
         nutset: 0,
         berry: 0,
+        golden_acorn: 0,
       },
       unlockedHats: ["none"],
       unlockedWheels: ["wood"],
@@ -1834,6 +2033,15 @@ class StorageManager {
     this.settings = safeLoad(STORAGE_KEYS.SETTINGS, this.defaults.settings);
 
     const today = getTodayStr();
+    if (!Array.isArray(this.player.stampDates)) {
+      this.player.stampDates = [];
+    }
+    if (!Array.isArray(this.player.claimedMilestones)) {
+      this.player.claimedMilestones = [];
+    }
+    if (this.inventory && this.inventory.foods && typeof this.inventory.foods.golden_acorn !== "number") {
+      this.inventory.foods.golden_acorn = 0;
+    }
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
       this.player.todayCount = 0;
@@ -1887,15 +2095,34 @@ class StorageManager {
         correctKeys: 0,
         mastery: 0, // 0: 未学習, 1: 学習中, 2: 習得済み
         lastPlayed: null,
+        studyDates: [],
+        noHintClears: 0,
       };
     }
-    return this.learning.items[key];
+    const rec = this.learning.items[key];
+    if (!Array.isArray(rec.studyDates)) {
+      rec.studyDates = rec.lastPlayed ? [String(rec.lastPlayed).slice(0, 10)] : [];
+    }
+    if (typeof rec.noHintClears !== "number") {
+      rec.noHintClears = 0;
+    }
+    return rec;
   }
 
-  recordQuestionResult({ kanjiId, readingType, correctKeys, misses, pointsEarned, expEarned }) {
+  recordQuestionResult({
+    kanjiId,
+    readingType,
+    correctKeys,
+    misses,
+    pointsEarned,
+    expEarned,
+    hideYomiNoHint = false,
+  }) {
     const rec = this.getReadingRecord(kanjiId, readingType);
     const wasMastered = rec.mastery >= 2;
     const wasUnlearned = rec.attempts === 0;
+    const prevRank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec.mastery;
+    const today = getTodayStr();
 
     rec.attempts += 1;
     rec.cleared += 1;
@@ -1903,6 +2130,12 @@ class StorageManager {
     rec.misses += misses;
     if (misses === 0) {
       rec.perfects += 1;
+    }
+    if (hideYomiNoHint) {
+      rec.noHintClears = (rec.noHintClears || 0) + 1;
+    }
+    if (!rec.studyDates.includes(today)) {
+      rec.studyDates.push(today);
     }
     rec.lastPlayed = new Date().toISOString();
 
@@ -1912,10 +2145,10 @@ class StorageManager {
     } else {
       rec.mastery = 1;
     }
+    const newRank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec.mastery;
     this.saveLearning();
 
     // プレイヤー統計・ポイント即時保存
-    const today = getTodayStr();
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
       this.player.todayCount = 0;
@@ -1926,11 +2159,68 @@ class StorageManager {
     this.player.totalCorrectChars += correctKeys;
     this.player.currentPoints += pointsEarned;
     this.player.totalPoints += pointsEarned;
+
+    // どんぐりスタンプ帳（1日5問クリアで1個・休んでも途切れない積み上げ式）
+    let stampEarnedToday = false;
+    let milestoneUnlocked = null;
+    if (this.player.todayCount >= DAILY_STAMP_TARGET && !this.player.stampDates.includes(today)) {
+      this.player.stampDates.push(today);
+      stampEarnedToday = true;
+
+      const totalStamps = this.player.stampDates.length;
+      if (totalStamps > 0 && totalStamps % 5 === 0 && !this.player.claimedMilestones.includes(totalStamps)) {
+        this.player.claimedMilestones.push(totalStamps);
+        const fixedMilestone = STAMP_MILESTONES.find((m) => m.count === totalStamps);
+        const milestone = fixedMilestone || {
+          count: totalStamps,
+          bonusPoints: 150,
+          rewardType: "points",
+          rewardId: null,
+          rewardName: "🌰 特別ボーナス +150pt",
+        };
+        this.player.currentPoints += milestone.bonusPoints;
+        this.player.totalPoints += milestone.bonusPoints;
+
+        let itemAlreadyOwned = false;
+        if (milestone.rewardType === "hat" && milestone.rewardId) {
+          if (!this.inventory.unlockedHats.includes(milestone.rewardId)) {
+            this.inventory.unlockedHats.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        } else if (milestone.rewardType === "wheel" && milestone.rewardId) {
+          if (!this.inventory.unlockedWheels.includes(milestone.rewardId)) {
+            this.inventory.unlockedWheels.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        } else if (milestone.rewardType === "room" && milestone.rewardId) {
+          if (!this.inventory.unlockedRoom.includes(milestone.rewardId)) {
+            this.inventory.unlockedRoom.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        }
+        if (itemAlreadyOwned) {
+          this.player.currentPoints += 80;
+          this.player.totalPoints += 80;
+        }
+        milestoneUnlocked = { ...milestone, itemAlreadyOwned };
+      }
+    }
     this.savePlayer();
 
     return {
       newlyLearned: wasUnlearned,
       newlyMastered: !wasMastered && rec.mastery >= 2,
+      rankUp: newRank > prevRank,
+      prevRank,
+      newRank,
+      stampEarnedToday,
+      milestoneUnlocked,
       record: rec,
     };
   }
@@ -2454,18 +2744,22 @@ const SHOP_CATALOG = {
     { id: "walnut", name: "くるみ", price: 30, icon: "🥜", exp: 28, mood: 15, desc: "カリッとおいしい栄養満点くるみ" },
     { id: "nutset", name: "木の実セット", price: 50, icon: "🧺", exp: 50, mood: 25, desc: "いろんな木の実がつまったごちそう" },
     { id: "berry", name: "森のベリー", price: 80, icon: "🫐", exp: 85, mood: 35, desc: "あまずっぱい特別なデザート！" },
+    { id: "golden_acorn", name: "きんのどんぐり", price: 120, icon: "🌟", exp: 130, mood: 40, desc: "ピカピカかがやく伝説のどんぐり！" },
   ],
   hats: [
     { id: "none", name: "なし", price: 0, icon: "🐿️", desc: "そのままの耳毛がチャームポイント" },
     { id: "leaf", name: "若葉のぼうし", price: 60, icon: "🍃", desc: "森の若葉で作ったかわいい帽子" },
     { id: "flower", name: "花かんむり", price: 120, icon: "🌼", desc: "白いお花を編んだかんむり" },
     { id: "ribbon", name: "赤いリボン", price: 150, icon: "🎀", desc: "お出かけ用の素敵なリボン" },
+    { id: "beret", name: "どんぐりベレー帽", price: 180, icon: "🎩", desc: "スタンプ5個でも解放！おしゃれなベレー帽", stampMilestone: 5 },
     { id: "crown", name: "どんぐり王冠", price: 250, icon: "👑", desc: "漢字マスターの証！キラキラ王冠" },
+    { id: "wizard", name: "森のまほう帽子", price: 320, icon: "🧙", desc: "スタンプ20個でも解放！星柄のまほう帽子", stampMilestone: 20 },
   ],
   wheels: [
     { id: "wood", name: "木の回し車", price: 0, icon: "🪵", desc: "ぬくもりのある手作りの回し車" },
     { id: "leaf_wheel", name: "若葉の回し車", price: 100, icon: "🌿", desc: "緑のツルが巻かれた爽やかな回し車" },
     { id: "star_wheel", name: "星屑の回し車", price: 220, icon: "⭐", desc: "走るとキラキラ輝く特別な回し車" },
+    { id: "rainbow_wheel", name: "にじいろ回し車", price: 300, icon: "🌈", desc: "スタンプ15個でも解放！虹色に光る回し車", stampMilestone: 15 },
   ],
   roomItems: [
     { id: "window", name: "森の小窓", price: 0, icon: "🪟", desc: "外の森が見える明るい窓" },
@@ -2473,6 +2767,8 @@ const SHOP_CATALOG = {
     { id: "cushion", name: "ふかふかクッション", price: 90, icon: "🛋️", desc: "お昼寝にぴったりの切り株クッション" },
     { id: "shelf", name: "木の実の棚", price: 140, icon: "🗄️", desc: "集めた木の実をかざる宝物棚" },
     { id: "garland", name: "森のガーランド", price: 180, icon: "🎏", desc: "お部屋が楽しくなる旗かざり" },
+    { id: "lantern", name: "ほしぞらランプ", price: 200, icon: "🌙", desc: "スタンプ10個でも解放！やさしく光るランプ", stampMilestone: 10 },
+    { id: "bookshelf", name: "かんじの本だな", price: 220, icon: "📚", desc: "学んだ漢字の本がずらりと並ぶ本だな" },
   ],
 };
 
@@ -2811,6 +3107,62 @@ class MofuCanvasRenderer {
       ctx.stroke();
       ctx.restore();
     }
+
+    // ほしぞらランプ
+    if (roomItems.includes("lantern")) {
+      const lx = W * 0.78;
+      const ly = H * 0.16;
+      const glow = ctx.createRadialGradient(lx, ly + 18, 4, lx, ly + 18, 56);
+      glow.addColorStop(0, "rgba(255, 236, 153, 0.55)");
+      glow.addColorStop(1, "rgba(255, 236, 153, 0)");
+      ctx.save();
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 18, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#795B45";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx, ly + 4);
+      ctx.stroke();
+      ctx.fillStyle = "#F5C443";
+      ctx.strokeStyle = "#B87E14";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 16, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFF7D6";
+      ctx.beginPath();
+      ctx.arc(lx - 4, ly + 12, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // かんじの本だな
+    if (roomItems.includes("bookshelf")) {
+      const bx = W * 0.04;
+      const by = H * 0.54;
+      ctx.save();
+      ctx.fillStyle = "#A67C52";
+      ctx.strokeStyle = "#6B4E37";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 54, 72, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#8C6440";
+      ctx.fillRect(bx + 5, by + 34, 44, 4);
+      const bookColors = ["#E06D53", "#6B9B71", "#F0A842", "#6A9EC5", "#C47AC0"];
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = bookColors[i];
+        ctx.fillRect(bx + 7 + i * 8, by + 10, 6, 24);
+        ctx.fillStyle = bookColors[(i + 2) % 5];
+        ctx.fillRect(bx + 7 + i * 8, by + 42, 6, 24);
+      }
+      ctx.restore();
+    }
   }
 
   drawSpeedLines(ctx, W, H, t) {
@@ -2844,7 +3196,12 @@ class MofuCanvasRenderer {
     ctx.stroke();
 
     // ホイール背面サークル
-    ctx.fillStyle = style === "star_wheel" ? "rgba(255, 246, 214, 0.55)" : "rgba(242, 226, 198, 0.55)";
+    ctx.fillStyle =
+      style === "rainbow_wheel"
+        ? "rgba(255, 248, 240, 0.65)"
+        : style === "star_wheel"
+        ? "rgba(255, 246, 214, 0.55)"
+        : "rgba(242, 226, 198, 0.55)";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -2856,11 +3213,12 @@ class MofuCanvasRenderer {
 
     const spokeColor =
       style === "leaf_wheel" ? "#5F9465" : style === "star_wheel" ? "#D99A57" : "#A67C52";
-    ctx.strokeStyle = spokeColor;
+    const rainbowColors = ["#F06A6A", "#F5A623", "#F7D154", "#6B9B71", "#5DA9E9", "#8E7CC3", "#E67FB9", "#F06A6A"];
     ctx.lineWidth = 4;
     const spokeCount = 8;
     for (let i = 0; i < spokeCount; i++) {
       const ang = (Math.PI * 2 * i) / spokeCount;
+      ctx.strokeStyle = style === "rainbow_wheel" ? rainbowColors[i % rainbowColors.length] : spokeColor;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
@@ -2880,8 +3238,18 @@ class MofuCanvasRenderer {
     ctx.restore();
 
     // 外輪フレーム
-    ctx.strokeStyle =
-      style === "leaf_wheel" ? "#4F7D55" : style === "star_wheel" ? "#C7873B" : "#795B45";
+    if (style === "rainbow_wheel") {
+      const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      rg.addColorStop(0, "#F06A6A");
+      rg.addColorStop(0.25, "#F5B82E");
+      rg.addColorStop(0.5, "#6B9B71");
+      rg.addColorStop(0.75, "#5DA9E9");
+      rg.addColorStop(1, "#C47AC0");
+      ctx.strokeStyle = rg;
+    } else {
+      ctx.strokeStyle =
+        style === "leaf_wheel" ? "#4F7D55" : style === "star_wheel" ? "#C7873B" : "#795B45";
+    }
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2892,7 +3260,7 @@ class MofuCanvasRenderer {
 
   drawWheelFrontHub(ctx, cx, cy, r, style) {
     ctx.save();
-    ctx.fillStyle = style === "star_wheel" ? "#F4B942" : "#795B45";
+    ctx.fillStyle = style === "star_wheel" || style === "rainbow_wheel" ? "#F4B942" : "#795B45";
     ctx.beginPath();
     ctx.arc(cx, cy, 11, 0, Math.PI * 2);
     ctx.fill();
@@ -3212,6 +3580,39 @@ class MofuCanvasRenderer {
       ctx.beginPath();
       ctx.arc(0, -21, 3.5, 0, Math.PI * 2);
       ctx.fill();
+    } else if (hatStyle === "beret") {
+      ctx.fillStyle = "#8C5A3C";
+      ctx.strokeStyle = "#5C3822";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -21, 15, 7.5, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#5C3822";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(2, -33);
+      ctx.stroke();
+    } else if (hatStyle === "wizard") {
+      ctx.fillStyle = "#3E4A89";
+      ctx.strokeStyle = "#252D59";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 18, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-12, -19);
+      ctx.lineTo(2, -40);
+      ctx.lineTo(12, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F5D042";
+      ctx.beginPath();
+      ctx.arc(0, -27, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     } else if (hatStyle === "crown") {
       ctx.fillStyle = "#F5B82E";
       ctx.strokeStyle = "#B87E14";
@@ -3427,6 +3828,55 @@ function selectQuestions({
   return shuffleArray(allPool).slice(0, count);
 }
 
+const MASTERY_RANKS = [
+  { rank: 0, key: "none", icon: "・", label: "未学習", shortLabel: "未学習" },
+  { rank: 1, key: "sprout", icon: "🌱", label: "めばえ", shortLabel: "🌱めばえ" },
+  { rank: 2, key: "bronze", icon: "🥉", label: "どう", shortLabel: "🥉どう" },
+  { rank: 3, key: "silver", icon: "🥈", label: "ぎん", shortLabel: "🥈ぎん" },
+  { rank: 4, key: "gold", icon: "🥇", label: "きん", shortLabel: "🥇きん" },
+  { rank: 5, key: "rainbow", icon: "👑", label: "にじ", shortLabel: "👑にじ" },
+];
+
+function getRankMeta(rank) {
+  const idx = Math.max(0, Math.min(MASTERY_RANKS.length - 1, Number(rank) || 0));
+  return MASTERY_RANKS[idx];
+}
+
+function getReadingRank(rec) {
+  if (!rec || rec.attempts <= 0) return 0;
+  const studyDays = Array.isArray(rec.studyDates)
+    ? rec.studyDates.length
+    : rec.lastPlayed
+    ? 1
+    : 0;
+  const cleared = rec.cleared || 0;
+  const noHint = rec.noHintClears || 0;
+
+  if (studyDays >= 5 || (noHint >= 2 && studyDays >= 3)) return 5; // にじ
+  if (studyDays >= 3 || (noHint >= 1 && cleared >= 3)) return 4; // きん
+  if (studyDays >= 2 || cleared >= 3) return 3; // ぎん
+  if (rec.mastery >= 2) return 2; // どう
+  return 1; // めばえ
+}
+
+function getNextRankHint(rec) {
+  const rank = getReadingRank(rec);
+  const studyDays = Array.isArray(rec && rec.studyDates) ? rec.studyDates.length : rec && rec.lastPlayed ? 1 : 0;
+  const cleared = (rec && rec.cleared) || 0;
+  const noHint = (rec && rec.noHintClears) || 0;
+
+  if (rank === 0) return "まずは1回タイピングしてみよう！";
+  if (rank === 1) return "つぎ(🥉どう): もう1回クリア、またはノーミスで達成";
+  if (rank === 2) return `つぎ(🥈ぎん): 別の日にあと${Math.max(1, 2 - studyDays)}日練習（または合計3回クリア）`;
+  if (rank === 3) {
+    return `つぎ(🥇きん): 別の日にあと${Math.max(1, 3 - studyDays)}日練習（またはノーヒント1回＋計3回）`;
+  }
+  if (rank === 4) {
+    return `つぎ(👑にじ): 別の日にあと${Math.max(1, 5 - studyDays)}日練習（またはノーヒントあと${Math.max(1, 2 - noHint)}回＋3日）`;
+  }
+  return `最高ランク達成！（${studyDays}日学習・計${cleared}回クリア）`;
+}
+
 function getKanjiMasteryStatus(kanjiItem, storage) {
   const hasOn = Boolean(kanjiItem.on);
   const hasKun = Boolean(kanjiItem.kun);
@@ -3436,8 +3886,13 @@ function getKanjiMasteryStatus(kanjiItem, storage) {
 
   const onMastery = onRec ? onRec.mastery : null;
   const kunMastery = kunRec ? kunRec.mastery : null;
+  const onRank = onRec ? getReadingRank(onRec) : null;
+  const kunRank = kunRec ? getReadingRank(kunRec) : null;
 
   const activeRecords = [onRec, kunRec].filter(Boolean);
+  const activeRanks = [onRank, kunRank].filter((r) => r !== null);
+  const overallRank = activeRanks.length > 0 ? Math.min(...activeRanks) : 0;
+
   const totalAttempts = activeRecords.reduce((s, r) => s + r.attempts, 0);
   const totalMisses = activeRecords.reduce((s, r) => s + r.misses, 0);
   const totalCorrect = activeRecords.reduce((s, r) => s + r.correctKeys, 0);
@@ -3464,6 +3919,9 @@ function getKanjiMasteryStatus(kanjiItem, storage) {
   return {
     onMastery,
     kunMastery,
+    onRank,
+    kunRank,
+    overallRank,
     overallStatus,
     isWeak,
     totalAttempts,
@@ -3481,12 +3939,14 @@ function getGlobalLearningSummary(kanjiList, storage) {
   let dueReviewCount = 0;
   let mostOverdueKanji = null;
   let maxOverdueScore = -1;
+  const rankCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
   for (const k of kanjiList) {
     const st = getKanjiMasteryStatus(k, storage);
     if (st.overallStatus === "mastered") masteredKanjiCount += 1;
     else if (st.overallStatus === "learning") learningKanjiCount += 1;
     if (st.isWeak) weakKanjiCount += 1;
+    rankCounts[st.overallRank] = (rankCounts[st.overallRank] || 0) + 1;
 
     for (const rec of [st.onRec, st.kunRec]) {
       if (!rec) continue;
@@ -3509,6 +3969,8 @@ function getGlobalLearningSummary(kanjiList, storage) {
     weakKanjiCount,
     dueReviewCount,
     mostOverdueKanji,
+    rankCounts,
+    goldOrAboveCount: (rankCounts[4] || 0) + (rankCounts[5] || 0),
   };
 }
 
@@ -3626,6 +4088,12 @@ function masteryLabel(m) {
   return "未学習";
 }
 
+function rankChipLabel(rank) {
+  if (rank === null || rank === undefined) return "なし";
+  const meta = typeof getRankMeta === "function" ? getRankMeta(rank) : null;
+  return meta ? meta.shortLabel : masteryLabel(rank);
+}
+
 class DictionaryController {
   constructor({ kanjiList, storage, onStartPractice }) {
     this.kanjiList = kanjiList;
@@ -3656,6 +4124,7 @@ class DictionaryController {
       if (this.filterStatus === "unlearned" && st.overallStatus !== "unlearned") return false;
       if (this.filterStatus === "learning" && st.overallStatus !== "learning") return false;
       if (this.filterStatus === "mastered" && st.overallStatus !== "mastered") return false;
+      if (this.filterStatus === "gold" && st.overallRank < 4) return false;
       if (this.filterStatus === "weak" && !st.isWeak) return false;
 
       if (q) {
@@ -3678,6 +4147,19 @@ class DictionaryController {
 
   renderGrid(containerEl, countLabelEl) {
     if (!containerEl) return;
+    const summaryEl = document.getElementById("dict-rank-summary");
+    if (summaryEl && typeof getGlobalLearningSummary === "function") {
+      const sum = getGlobalLearningSummary(this.kanjiList, this.storage);
+      const rc = sum.rankCounts || {};
+      summaryEl.innerHTML = `
+        <span class="rank-summary-pill">👑 にじ: ${rc[5] || 0}</span>
+        <span class="rank-summary-pill">🥇 きん: ${rc[4] || 0}</span>
+        <span class="rank-summary-pill">🥈 ぎん: ${rc[3] || 0}</span>
+        <span class="rank-summary-pill">🥉 どう: ${rc[2] || 0}</span>
+        <span class="rank-summary-pill">🌱 めばえ: ${rc[1] || 0}</span>
+      `;
+    }
+
     const list = this.getFilteredList();
     if (countLabelEl) {
       countLabelEl.textContent = `${list.length} / ${this.kanjiList.length} 漢字`;
@@ -3696,14 +4178,21 @@ class DictionaryController {
         const st = getKanjiMasteryStatus(item, this.storage);
         const onText = item.on ? item.on.yomi : "—";
         const kunText = item.kun ? item.kun.yomi : "—";
-        const onClass = item.on ? `m-${st.onMastery}` : "m-0";
-        const kunClass = item.kun ? `m-${st.kunMastery}` : "m-0";
+        const onClass = item.on ? `r-${st.onRank}` : "m-0";
+        const kunClass = item.kun ? `r-${st.kunRank}` : "m-0";
+        const overallMeta = typeof getRankMeta === "function" ? getRankMeta(st.overallRank) : { key: "none", shortLabel: "" };
+        const cardRankClass = st.overallRank >= 2 ? `rank-${overallMeta.key}` : "";
+        const topRightBadge = st.isWeak
+          ? "💦苦手"
+          : st.overallRank >= 2
+          ? overallMeta.shortLabel
+          : "";
 
         return `
-          <button type="button" class="dict-kanji-card" data-kanji-id="${item.id}">
+          <button type="button" class="dict-kanji-card ${cardRankClass}" data-kanji-id="${item.id}">
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.72rem; color:var(--text-muted); font-weight:800;">
               <span>No.${item.index}</span>
-              <span>${st.isWeak ? "💦苦手" : st.overallStatus === "mastered" ? "👑習得" : ""}</span>
+              <span>${topRightBadge}</span>
             </div>
             <div class="dict-kanji-char">${item.kanji}</div>
             <div style="font-size:0.78rem; color:var(--text-brown); font-weight:700; text-align:center; line-height:1.3;">
@@ -3713,12 +4202,12 @@ class DictionaryController {
             <div class="dict-mastery-row">
               ${
                 item.on
-                  ? `<span class="mastery-chip ${onClass}">音:${masteryLabel(st.onMastery)}</span>`
+                  ? `<span class="mastery-chip ${onClass}">音:${rankChipLabel(st.onRank)}</span>`
                   : `<span class="mastery-chip m-0">音:なし</span>`
               }
               ${
                 item.kun
-                  ? `<span class="mastery-chip ${kunClass}">訓:${masteryLabel(st.kunMastery)}</span>`
+                  ? `<span class="mastery-chip ${kunClass}">訓:${rankChipLabel(st.kunRank)}</span>`
                   : `<span class="mastery-chip m-0">訓:なし</span>`
               }
             </div>
@@ -3759,12 +4248,20 @@ class DictionaryController {
         rec && rec.correctKeys + rec.misses > 0
           ? `${Math.round((rec.correctKeys / (rec.correctKeys + rec.misses)) * 100)}%`
           : "未挑戦";
+      const rank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec ? rec.mastery : 0;
+      const studyDays = rec && Array.isArray(rec.studyDates) ? rec.studyDates.length : 0;
+      const noHintClears = (rec && rec.noHintClears) || 0;
+      const nextHint = typeof getNextRankHint === "function" ? getNextRankHint(rec) : "";
 
       return `
         <div class="mofu-card" style="background:var(--bg-cream); display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="reading-type-badge ${badgeClass}">${label}：${entry.yomi}</span>
-            <span class="mastery-chip m-${rec ? rec.mastery : 0}">${masteryLabel(rec ? rec.mastery : 0)}（正答率: ${acc}）</span>
+            <span class="mastery-chip r-${rank}">${rankChipLabel(rank)}（正答率: ${acc}）</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-brown); background:#fff; padding:6px 10px; border-radius:10px; border:1px dashed var(--aux-beige); font-weight:700;">
+            <div>📅 学習日数: ${studyDays}日 ／ クリア: ${(rec && rec.cleared) || 0}回 ／ 🙈 ノーヒント: ${noHintClears}回</div>
+            <div style="color:var(--main-green-dark); margin-top:2px;">✨ ${nextHint}</div>
           </div>
           <div style="font-size:1.18rem; font-weight:900; color:var(--text-brown-dark);">
             ${entry.sentenceHtml}
@@ -4030,6 +4527,7 @@ class MofuTypingApp {
     document.getElementById("home-stat-mastered").textContent = `${summary.masteredKanjiCount} / ${summary.totalKanji}`;
     document.getElementById("home-stat-today").textContent = `${player.todayCount} 問`;
     document.getElementById("home-stat-points").textContent = `${player.currentPoints} pt`;
+    this.renderStampCard();
 
     const quickBtn = document.getElementById("home-Quick5-btn");
     const defaultCount = this.storage.settings.defaultCount || 5;
@@ -4057,6 +4555,47 @@ class MofuTypingApp {
       summary.mostOverdueKanji && (summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0)
         ? greetings[0]
         : greetings[Math.floor(Math.random() * greetings.length)];
+  }
+
+  renderStampCard() {
+    const gridEl = document.getElementById("home-stamp-grid");
+    const totalEl = document.getElementById("home-stamp-total");
+    const todayHintEl = document.getElementById("home-stamp-today-hint");
+    const nextEl = document.getElementById("home-stamp-next-milestone");
+    if (!gridEl) return;
+
+    const player = this.storage.player;
+    const stampDates = Array.isArray(player.stampDates) ? player.stampDates : [];
+    const total = stampDates.length;
+    const today = getTodayStr();
+    const gotToday = stampDates.includes(today);
+    const remainToday = Math.max(0, DAILY_STAMP_TARGET - (player.todayCount || 0));
+
+    // 10マス単位の現在ページを表示（例: 0..9 -> 1〜10, 10..19 -> 11〜20）
+    const pageStart = total > 0 && total % 10 === 0 ? total - 10 : Math.floor(total / 10) * 10;
+    const slotsHtml = [];
+    for (let i = 1; i <= 10; i++) {
+      const num = pageStart + i;
+      const filled = num <= total;
+      const isMilestone = num % 5 === 0;
+      slotsHtml.push(`
+        <div class="stamp-slot ${filled ? "filled" : ""} ${isMilestone ? "milestone" : ""}" title="${num}こめ">
+          ${filled ? (isMilestone ? "🌟" : "🌰") : `<span class="stamp-slot-num">${isMilestone ? "🎁" + num : num}</span>`}
+        </div>
+      `);
+    }
+    gridEl.innerHTML = slotsHtml.join("");
+
+    if (totalEl) totalEl.textContent = `累計 ${total} こ`;
+    if (todayHintEl) {
+      todayHintEl.textContent = gotToday
+        ? "✅ きょうのスタンプ ゲット済み！"
+        : `きょう あと ${remainToday} 問クリアでスタンプ！`;
+    }
+    if (nextEl && typeof getNextStampMilestone === "function") {
+      const nextM = getNextStampMilestone(total);
+      nextEl.textContent = `つぎのごほうび: あと${nextM.count - total}こで ${nextM.rewardName}`;
+    }
   }
 
   // 02. 学習モード選択画面
@@ -4111,6 +4650,9 @@ class MofuTypingApp {
       expEarned: 0,
       startLevel: this.storage.character.level,
       newlyLearnedKanji: [],
+      rankUpKanji: [],
+      stampEarnedToday: false,
+      milestoneUnlocked: null,
       reviewNeededQuestions: [],
     };
 
@@ -4351,6 +4893,7 @@ class MofuTypingApp {
       misses,
       pointsEarned: reward.points,
       expEarned: reward.exp,
+      hideYomiNoHint,
     });
 
     applyExpToCharacter(this.storage.character, reward.exp);
@@ -4366,6 +4909,19 @@ class MofuTypingApp {
 
     if (saveRes.newlyLearned && !this.sessionStats.newlyLearnedKanji.includes(q.kanji)) {
       this.sessionStats.newlyLearnedKanji.push(q.kanji);
+    }
+    if (saveRes.rankUp && typeof getRankMeta === "function") {
+      const meta = getRankMeta(saveRes.newRank);
+      const label = `${q.kanji}(${meta.shortLabel})`;
+      if (!this.sessionStats.rankUpKanji.includes(label)) {
+        this.sessionStats.rankUpKanji.push(label);
+      }
+    }
+    if (saveRes.stampEarnedToday) {
+      this.sessionStats.stampEarnedToday = true;
+    }
+    if (saveRes.milestoneUnlocked) {
+      this.sessionStats.milestoneUnlocked = saveRes.milestoneUnlocked;
     }
     if (misses > 0) {
       const already = this.sessionStats.reviewNeededQuestions.some((item) => item.uid === q.uid);
@@ -4454,10 +5010,34 @@ class MofuTypingApp {
       lvBanner.textContent = `🐿️ 現在 Lv.${this.storage.character.level}（次のレベルまで あと ${req - this.storage.character.exp} EXP）`;
     }
 
-    // 新しく学んだ漢字
+    // どんぐりスタンプ獲得＆マイルストーン達成バナー
+    const stampBanner = document.getElementById("res-stamp-banner");
+    if (stampBanner) {
+      if (st.milestoneUnlocked) {
+        const m = st.milestoneUnlocked;
+        stampBanner.style.display = "block";
+        stampBanner.textContent = m.itemAlreadyOwned
+          ? `🎉 どんぐりスタンプ ${m.count}個達成！ +${m.bonusPoints + 80}pt ゲット！（アイテム所持済みボーナス含む）`
+          : `🎉 どんぐりスタンプ ${m.count}個達成！ ${m.rewardName} ＋ ${m.bonusPoints}pt をゲットしたよ！`;
+      } else if (st.stampEarnedToday) {
+        const totalStamps = (this.storage.player.stampDates || []).length;
+        stampBanner.style.display = "block";
+        stampBanner.textContent = `🌰 きょうのどんぐりスタンプをゲット！（累計 ${totalStamps} こ）`;
+      } else {
+        stampBanner.style.display = "none";
+      }
+    }
+
+    // 新しく学んだ漢字 ／ ランクアップした漢字
     const newKanjiEl = document.getElementById("res-new-kanji");
-    newKanjiEl.textContent =
-      st.newlyLearnedKanji.length > 0 ? st.newlyLearnedKanji.join(" ・ ") : "なし（復習バッチリ！）";
+    const parts = [];
+    if (st.newlyLearnedKanji.length > 0) {
+      parts.push(`🌱 新規: ${st.newlyLearnedKanji.join("・")}`);
+    }
+    if (st.rankUpKanji && st.rankUpKanji.length > 0) {
+      parts.push(`✨ ランクUP: ${st.rankUpKanji.join("・")}`);
+    }
+    newKanjiEl.textContent = parts.length > 0 ? parts.join(" ／ ") : "復習バッチリ！";
 
     // 復習リスト
     const reviewListEl = document.getElementById("res-review-list");

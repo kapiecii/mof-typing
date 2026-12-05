@@ -377,16 +377,76 @@
 }
 
 .dict-kanji-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-cream);
   border: 2.5px solid var(--aux-beige);
   border-radius: var(--radius-lg);
   padding: 12px;
   cursor: pointer;
-  transition: transform 0.12s ease, border-color 0.12s ease;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
+}
+
+.dict-kanji-card.rank-bronze {
+  background: linear-gradient(160deg, #FFFDF8 0%, #F8EBDC 100%);
+  border-color: #C98E5B;
+}
+
+.dict-kanji-card.rank-silver {
+  background: linear-gradient(160deg, #FFFFFF 0%, #EAEFF5 100%);
+  border-color: #9FB2C6;
+  box-shadow: 0 2px 8px rgba(120, 145, 175, 0.18);
+}
+
+.dict-kanji-card.rank-gold {
+  background: linear-gradient(155deg, #FFFDF0 0%, #FFEFA8 55%, #FFE07D 100%);
+  border-color: #E5A924;
+  box-shadow: 0 3px 12px rgba(229, 169, 36, 0.3);
+}
+
+.dict-kanji-card.rank-rainbow {
+  background: linear-gradient(135deg, #FFF5F8 0%, #FFF9DC 28%, #E7FBEA 55%, #E7F3FF 80%, #F5ECFF 100%);
+  border-color: #D28AE8;
+  box-shadow: 0 4px 14px rgba(185, 118, 224, 0.32);
+}
+
+.dict-kanji-card.rank-gold::after,
+.dict-kanji-card.rank-rainbow::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 45%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  pointer-events: none;
+  animation: cardShimmer 3.2s infinite ease-in-out;
+}
+
+.dict-rank-summary {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.rank-summary-pill {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-cream);
+  border: 1.5px solid var(--aux-beige);
+  color: var(--text-brown-dark);
 }
 
 .dict-kanji-card:hover {
@@ -433,6 +493,85 @@
 .mastery-chip.m-0 {
   background: #F3EFEA;
   color: #8E7F72;
+}
+
+.mastery-chip.r-5 {
+  background: linear-gradient(90deg, #FFE4F0, #FFF3C4, #DFF7E3, #E0F0FF);
+  color: #6B3480;
+  border-color: #C482E0;
+}
+
+.mastery-chip.r-4 {
+  background: #FFF1B8;
+  color: #8E5B00;
+  border-color: #E3A723;
+}
+
+.mastery-chip.r-3 {
+  background: #E8EFF7;
+  color: #3D556E;
+  border-color: #9FB2C6;
+}
+
+.mastery-chip.r-2 {
+  background: #F5E5D5;
+  color: #7A4B23;
+  border-color: #C98E5B;
+}
+
+.mastery-chip.r-1 {
+  background: #E5F5E8;
+  color: #2E6F3E;
+  border-color: #88C594;
+}
+
+/* Acorn Stamp Card (Home) */
+.stamp-card-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.stamp-slot {
+  height: 44px;
+  border-radius: 12px;
+  border: 2px dashed var(--aux-beige);
+  background: var(--bg-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--text-muted);
+  position: relative;
+}
+
+.stamp-slot.filled {
+  border-style: solid;
+  border-color: #D99A57;
+  background: linear-gradient(150deg, #FFF9EB 0%, #FFE7B8 100%);
+  color: #7A4B23;
+}
+
+.stamp-slot.milestone {
+  border-color: #E5A924;
+}
+
+.stamp-slot-num {
+  font-size: 0.72rem;
+  opacity: 0.7;
+}
+
+.stamp-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text-brown);
 }
 
 /* Care Screen Shop & Items */

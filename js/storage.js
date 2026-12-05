@@ -9,7 +9,29 @@ const STORAGE_KEYS = {
   SETTINGS: "mofu_settings",
 };
 
-const SCHEMA_VERSION = "1.1";
+const SCHEMA_VERSION = "1.2";
+
+const DAILY_STAMP_TARGET = 5;
+
+const STAMP_MILESTONES = [
+  { count: 5, bonusPoints: 100, rewardType: "hat", rewardId: "beret", rewardName: "🎩 どんぐりベレー帽" },
+  { count: 10, bonusPoints: 150, rewardType: "room", rewardId: "lantern", rewardName: "🌙 ほしぞらランプ" },
+  { count: 15, bonusPoints: 200, rewardType: "wheel", rewardId: "rainbow_wheel", rewardName: "🌈 にじいろ回し車" },
+  { count: 20, bonusPoints: 300, rewardType: "hat", rewardId: "wizard", rewardName: "🧙 森のまほう帽子" },
+];
+
+function getNextStampMilestone(currentCount) {
+  const fixed = STAMP_MILESTONES.find((m) => m.count > currentCount);
+  if (fixed) return fixed;
+  const nextCount = (Math.floor(currentCount / 5) + 1) * 5;
+  return {
+    count: nextCount,
+    bonusPoints: 150,
+    rewardType: "points",
+    rewardId: null,
+    rewardName: "🌰 特別ボーナス +150pt",
+  };
+}
 
 function getTodayStr() {
   const d = new Date();
@@ -27,6 +49,8 @@ function getDefaultState() {
       totalClearedQuestions: 0,
       todayDate: getTodayStr(),
       todayCount: 0,
+      stampDates: [],
+      claimedMilestones: [],
     },
     character: {
       version: SCHEMA_VERSION,
@@ -47,6 +71,7 @@ function getDefaultState() {
         walnut: 0,
         nutset: 0,
         berry: 0,
+        golden_acorn: 0,
       },
       unlockedHats: ["none"],
       unlockedWheels: ["wood"],
@@ -109,6 +134,15 @@ class StorageManager {
     this.settings = safeLoad(STORAGE_KEYS.SETTINGS, this.defaults.settings);
 
     const today = getTodayStr();
+    if (!Array.isArray(this.player.stampDates)) {
+      this.player.stampDates = [];
+    }
+    if (!Array.isArray(this.player.claimedMilestones)) {
+      this.player.claimedMilestones = [];
+    }
+    if (this.inventory && this.inventory.foods && typeof this.inventory.foods.golden_acorn !== "number") {
+      this.inventory.foods.golden_acorn = 0;
+    }
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
       this.player.todayCount = 0;
@@ -162,15 +196,34 @@ class StorageManager {
         correctKeys: 0,
         mastery: 0, // 0: 未学習, 1: 学習中, 2: 習得済み
         lastPlayed: null,
+        studyDates: [],
+        noHintClears: 0,
       };
     }
-    return this.learning.items[key];
+    const rec = this.learning.items[key];
+    if (!Array.isArray(rec.studyDates)) {
+      rec.studyDates = rec.lastPlayed ? [String(rec.lastPlayed).slice(0, 10)] : [];
+    }
+    if (typeof rec.noHintClears !== "number") {
+      rec.noHintClears = 0;
+    }
+    return rec;
   }
 
-  recordQuestionResult({ kanjiId, readingType, correctKeys, misses, pointsEarned, expEarned }) {
+  recordQuestionResult({
+    kanjiId,
+    readingType,
+    correctKeys,
+    misses,
+    pointsEarned,
+    expEarned,
+    hideYomiNoHint = false,
+  }) {
     const rec = this.getReadingRecord(kanjiId, readingType);
     const wasMastered = rec.mastery >= 2;
     const wasUnlearned = rec.attempts === 0;
+    const prevRank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec.mastery;
+    const today = getTodayStr();
 
     rec.attempts += 1;
     rec.cleared += 1;
@@ -178,6 +231,12 @@ class StorageManager {
     rec.misses += misses;
     if (misses === 0) {
       rec.perfects += 1;
+    }
+    if (hideYomiNoHint) {
+      rec.noHintClears = (rec.noHintClears || 0) + 1;
+    }
+    if (!rec.studyDates.includes(today)) {
+      rec.studyDates.push(today);
     }
     rec.lastPlayed = new Date().toISOString();
 
@@ -187,10 +246,10 @@ class StorageManager {
     } else {
       rec.mastery = 1;
     }
+    const newRank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec.mastery;
     this.saveLearning();
 
     // プレイヤー統計・ポイント即時保存
-    const today = getTodayStr();
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
       this.player.todayCount = 0;
@@ -201,11 +260,68 @@ class StorageManager {
     this.player.totalCorrectChars += correctKeys;
     this.player.currentPoints += pointsEarned;
     this.player.totalPoints += pointsEarned;
+
+    // どんぐりスタンプ帳（1日5問クリアで1個・休んでも途切れない積み上げ式）
+    let stampEarnedToday = false;
+    let milestoneUnlocked = null;
+    if (this.player.todayCount >= DAILY_STAMP_TARGET && !this.player.stampDates.includes(today)) {
+      this.player.stampDates.push(today);
+      stampEarnedToday = true;
+
+      const totalStamps = this.player.stampDates.length;
+      if (totalStamps > 0 && totalStamps % 5 === 0 && !this.player.claimedMilestones.includes(totalStamps)) {
+        this.player.claimedMilestones.push(totalStamps);
+        const fixedMilestone = STAMP_MILESTONES.find((m) => m.count === totalStamps);
+        const milestone = fixedMilestone || {
+          count: totalStamps,
+          bonusPoints: 150,
+          rewardType: "points",
+          rewardId: null,
+          rewardName: "🌰 特別ボーナス +150pt",
+        };
+        this.player.currentPoints += milestone.bonusPoints;
+        this.player.totalPoints += milestone.bonusPoints;
+
+        let itemAlreadyOwned = false;
+        if (milestone.rewardType === "hat" && milestone.rewardId) {
+          if (!this.inventory.unlockedHats.includes(milestone.rewardId)) {
+            this.inventory.unlockedHats.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        } else if (milestone.rewardType === "wheel" && milestone.rewardId) {
+          if (!this.inventory.unlockedWheels.includes(milestone.rewardId)) {
+            this.inventory.unlockedWheels.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        } else if (milestone.rewardType === "room" && milestone.rewardId) {
+          if (!this.inventory.unlockedRoom.includes(milestone.rewardId)) {
+            this.inventory.unlockedRoom.push(milestone.rewardId);
+            this.saveInventory();
+          } else {
+            itemAlreadyOwned = true;
+          }
+        }
+        if (itemAlreadyOwned) {
+          this.player.currentPoints += 80;
+          this.player.totalPoints += 80;
+        }
+        milestoneUnlocked = { ...milestone, itemAlreadyOwned };
+      }
+    }
     this.savePlayer();
 
     return {
       newlyLearned: wasUnlearned,
       newlyMastered: !wasMastered && rec.mastery >= 2,
+      rankUp: newRank > prevRank,
+      prevRank,
+      newRank,
+      stampEarnedToday,
+      milestoneUnlocked,
       record: rec,
     };
   }

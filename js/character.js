@@ -6,18 +6,22 @@ const SHOP_CATALOG = {
     { id: "walnut", name: "くるみ", price: 30, icon: "🥜", exp: 28, mood: 15, desc: "カリッとおいしい栄養満点くるみ" },
     { id: "nutset", name: "木の実セット", price: 50, icon: "🧺", exp: 50, mood: 25, desc: "いろんな木の実がつまったごちそう" },
     { id: "berry", name: "森のベリー", price: 80, icon: "🫐", exp: 85, mood: 35, desc: "あまずっぱい特別なデザート！" },
+    { id: "golden_acorn", name: "きんのどんぐり", price: 120, icon: "🌟", exp: 130, mood: 40, desc: "ピカピカかがやく伝説のどんぐり！" },
   ],
   hats: [
     { id: "none", name: "なし", price: 0, icon: "🐿️", desc: "そのままの耳毛がチャームポイント" },
     { id: "leaf", name: "若葉のぼうし", price: 60, icon: "🍃", desc: "森の若葉で作ったかわいい帽子" },
     { id: "flower", name: "花かんむり", price: 120, icon: "🌼", desc: "白いお花を編んだかんむり" },
     { id: "ribbon", name: "赤いリボン", price: 150, icon: "🎀", desc: "お出かけ用の素敵なリボン" },
+    { id: "beret", name: "どんぐりベレー帽", price: 180, icon: "🎩", desc: "スタンプ5個でも解放！おしゃれなベレー帽", stampMilestone: 5 },
     { id: "crown", name: "どんぐり王冠", price: 250, icon: "👑", desc: "漢字マスターの証！キラキラ王冠" },
+    { id: "wizard", name: "森のまほう帽子", price: 320, icon: "🧙", desc: "スタンプ20個でも解放！星柄のまほう帽子", stampMilestone: 20 },
   ],
   wheels: [
     { id: "wood", name: "木の回し車", price: 0, icon: "🪵", desc: "ぬくもりのある手作りの回し車" },
     { id: "leaf_wheel", name: "若葉の回し車", price: 100, icon: "🌿", desc: "緑のツルが巻かれた爽やかな回し車" },
     { id: "star_wheel", name: "星屑の回し車", price: 220, icon: "⭐", desc: "走るとキラキラ輝く特別な回し車" },
+    { id: "rainbow_wheel", name: "にじいろ回し車", price: 300, icon: "🌈", desc: "スタンプ15個でも解放！虹色に光る回し車", stampMilestone: 15 },
   ],
   roomItems: [
     { id: "window", name: "森の小窓", price: 0, icon: "🪟", desc: "外の森が見える明るい窓" },
@@ -25,6 +29,8 @@ const SHOP_CATALOG = {
     { id: "cushion", name: "ふかふかクッション", price: 90, icon: "🛋️", desc: "お昼寝にぴったりの切り株クッション" },
     { id: "shelf", name: "木の実の棚", price: 140, icon: "🗄️", desc: "集めた木の実をかざる宝物棚" },
     { id: "garland", name: "森のガーランド", price: 180, icon: "🎏", desc: "お部屋が楽しくなる旗かざり" },
+    { id: "lantern", name: "ほしぞらランプ", price: 200, icon: "🌙", desc: "スタンプ10個でも解放！やさしく光るランプ", stampMilestone: 10 },
+    { id: "bookshelf", name: "かんじの本だな", price: 220, icon: "📚", desc: "学んだ漢字の本がずらりと並ぶ本だな" },
   ],
 };
 
@@ -363,6 +369,62 @@ class MofuCanvasRenderer {
       ctx.stroke();
       ctx.restore();
     }
+
+    // ほしぞらランプ
+    if (roomItems.includes("lantern")) {
+      const lx = W * 0.78;
+      const ly = H * 0.16;
+      const glow = ctx.createRadialGradient(lx, ly + 18, 4, lx, ly + 18, 56);
+      glow.addColorStop(0, "rgba(255, 236, 153, 0.55)");
+      glow.addColorStop(1, "rgba(255, 236, 153, 0)");
+      ctx.save();
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 18, 56, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#795B45";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(lx, 0);
+      ctx.lineTo(lx, ly + 4);
+      ctx.stroke();
+      ctx.fillStyle = "#F5C443";
+      ctx.strokeStyle = "#B87E14";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(lx, ly + 16, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFF7D6";
+      ctx.beginPath();
+      ctx.arc(lx - 4, ly + 12, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // かんじの本だな
+    if (roomItems.includes("bookshelf")) {
+      const bx = W * 0.04;
+      const by = H * 0.54;
+      ctx.save();
+      ctx.fillStyle = "#A67C52";
+      ctx.strokeStyle = "#6B4E37";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, 54, 72, 6);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#8C6440";
+      ctx.fillRect(bx + 5, by + 34, 44, 4);
+      const bookColors = ["#E06D53", "#6B9B71", "#F0A842", "#6A9EC5", "#C47AC0"];
+      for (let i = 0; i < 5; i++) {
+        ctx.fillStyle = bookColors[i];
+        ctx.fillRect(bx + 7 + i * 8, by + 10, 6, 24);
+        ctx.fillStyle = bookColors[(i + 2) % 5];
+        ctx.fillRect(bx + 7 + i * 8, by + 42, 6, 24);
+      }
+      ctx.restore();
+    }
   }
 
   drawSpeedLines(ctx, W, H, t) {
@@ -396,7 +458,12 @@ class MofuCanvasRenderer {
     ctx.stroke();
 
     // ホイール背面サークル
-    ctx.fillStyle = style === "star_wheel" ? "rgba(255, 246, 214, 0.55)" : "rgba(242, 226, 198, 0.55)";
+    ctx.fillStyle =
+      style === "rainbow_wheel"
+        ? "rgba(255, 248, 240, 0.65)"
+        : style === "star_wheel"
+        ? "rgba(255, 246, 214, 0.55)"
+        : "rgba(242, 226, 198, 0.55)";
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.fill();
@@ -408,11 +475,12 @@ class MofuCanvasRenderer {
 
     const spokeColor =
       style === "leaf_wheel" ? "#5F9465" : style === "star_wheel" ? "#D99A57" : "#A67C52";
-    ctx.strokeStyle = spokeColor;
+    const rainbowColors = ["#F06A6A", "#F5A623", "#F7D154", "#6B9B71", "#5DA9E9", "#8E7CC3", "#E67FB9", "#F06A6A"];
     ctx.lineWidth = 4;
     const spokeCount = 8;
     for (let i = 0; i < spokeCount; i++) {
       const ang = (Math.PI * 2 * i) / spokeCount;
+      ctx.strokeStyle = style === "rainbow_wheel" ? rainbowColors[i % rainbowColors.length] : spokeColor;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
@@ -432,8 +500,18 @@ class MofuCanvasRenderer {
     ctx.restore();
 
     // 外輪フレーム
-    ctx.strokeStyle =
-      style === "leaf_wheel" ? "#4F7D55" : style === "star_wheel" ? "#C7873B" : "#795B45";
+    if (style === "rainbow_wheel") {
+      const rg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      rg.addColorStop(0, "#F06A6A");
+      rg.addColorStop(0.25, "#F5B82E");
+      rg.addColorStop(0.5, "#6B9B71");
+      rg.addColorStop(0.75, "#5DA9E9");
+      rg.addColorStop(1, "#C47AC0");
+      ctx.strokeStyle = rg;
+    } else {
+      ctx.strokeStyle =
+        style === "leaf_wheel" ? "#4F7D55" : style === "star_wheel" ? "#C7873B" : "#795B45";
+    }
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -444,7 +522,7 @@ class MofuCanvasRenderer {
 
   drawWheelFrontHub(ctx, cx, cy, r, style) {
     ctx.save();
-    ctx.fillStyle = style === "star_wheel" ? "#F4B942" : "#795B45";
+    ctx.fillStyle = style === "star_wheel" || style === "rainbow_wheel" ? "#F4B942" : "#795B45";
     ctx.beginPath();
     ctx.arc(cx, cy, 11, 0, Math.PI * 2);
     ctx.fill();
@@ -763,6 +841,39 @@ class MofuCanvasRenderer {
       ctx.fill();
       ctx.beginPath();
       ctx.arc(0, -21, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (hatStyle === "beret") {
+      ctx.fillStyle = "#8C5A3C";
+      ctx.strokeStyle = "#5C3822";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -21, 15, 7.5, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#5C3822";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.lineTo(2, -33);
+      ctx.stroke();
+    } else if (hatStyle === "wizard") {
+      ctx.fillStyle = "#3E4A89";
+      ctx.strokeStyle = "#252D59";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -18, 18, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-12, -19);
+      ctx.lineTo(2, -40);
+      ctx.lineTo(12, -19);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F5D042";
+      ctx.beginPath();
+      ctx.arc(0, -27, 2.5, 0, Math.PI * 2);
       ctx.fill();
     } else if (hatStyle === "crown") {
       ctx.fillStyle = "#F5B82E";

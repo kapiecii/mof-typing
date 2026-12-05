@@ -135,6 +135,7 @@ class MofuTypingApp {
     document.getElementById("home-stat-mastered").textContent = `${summary.masteredKanjiCount} / ${summary.totalKanji}`;
     document.getElementById("home-stat-today").textContent = `${player.todayCount} 問`;
     document.getElementById("home-stat-points").textContent = `${player.currentPoints} pt`;
+    this.renderStampCard();
 
     const quickBtn = document.getElementById("home-Quick5-btn");
     const defaultCount = this.storage.settings.defaultCount || 5;
@@ -162,6 +163,47 @@ class MofuTypingApp {
       summary.mostOverdueKanji && (summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0)
         ? greetings[0]
         : greetings[Math.floor(Math.random() * greetings.length)];
+  }
+
+  renderStampCard() {
+    const gridEl = document.getElementById("home-stamp-grid");
+    const totalEl = document.getElementById("home-stamp-total");
+    const todayHintEl = document.getElementById("home-stamp-today-hint");
+    const nextEl = document.getElementById("home-stamp-next-milestone");
+    if (!gridEl) return;
+
+    const player = this.storage.player;
+    const stampDates = Array.isArray(player.stampDates) ? player.stampDates : [];
+    const total = stampDates.length;
+    const today = getTodayStr();
+    const gotToday = stampDates.includes(today);
+    const remainToday = Math.max(0, DAILY_STAMP_TARGET - (player.todayCount || 0));
+
+    // 10マス単位の現在ページを表示（例: 0..9 -> 1〜10, 10..19 -> 11〜20）
+    const pageStart = total > 0 && total % 10 === 0 ? total - 10 : Math.floor(total / 10) * 10;
+    const slotsHtml = [];
+    for (let i = 1; i <= 10; i++) {
+      const num = pageStart + i;
+      const filled = num <= total;
+      const isMilestone = num % 5 === 0;
+      slotsHtml.push(`
+        <div class="stamp-slot ${filled ? "filled" : ""} ${isMilestone ? "milestone" : ""}" title="${num}こめ">
+          ${filled ? (isMilestone ? "🌟" : "🌰") : `<span class="stamp-slot-num">${isMilestone ? "🎁" + num : num}</span>`}
+        </div>
+      `);
+    }
+    gridEl.innerHTML = slotsHtml.join("");
+
+    if (totalEl) totalEl.textContent = `累計 ${total} こ`;
+    if (todayHintEl) {
+      todayHintEl.textContent = gotToday
+        ? "✅ きょうのスタンプ ゲット済み！"
+        : `きょう あと ${remainToday} 問クリアでスタンプ！`;
+    }
+    if (nextEl && typeof getNextStampMilestone === "function") {
+      const nextM = getNextStampMilestone(total);
+      nextEl.textContent = `つぎのごほうび: あと${nextM.count - total}こで ${nextM.rewardName}`;
+    }
   }
 
   // 02. 学習モード選択画面
@@ -216,6 +258,9 @@ class MofuTypingApp {
       expEarned: 0,
       startLevel: this.storage.character.level,
       newlyLearnedKanji: [],
+      rankUpKanji: [],
+      stampEarnedToday: false,
+      milestoneUnlocked: null,
       reviewNeededQuestions: [],
     };
 
@@ -456,6 +501,7 @@ class MofuTypingApp {
       misses,
       pointsEarned: reward.points,
       expEarned: reward.exp,
+      hideYomiNoHint,
     });
 
     applyExpToCharacter(this.storage.character, reward.exp);
@@ -471,6 +517,19 @@ class MofuTypingApp {
 
     if (saveRes.newlyLearned && !this.sessionStats.newlyLearnedKanji.includes(q.kanji)) {
       this.sessionStats.newlyLearnedKanji.push(q.kanji);
+    }
+    if (saveRes.rankUp && typeof getRankMeta === "function") {
+      const meta = getRankMeta(saveRes.newRank);
+      const label = `${q.kanji}(${meta.shortLabel})`;
+      if (!this.sessionStats.rankUpKanji.includes(label)) {
+        this.sessionStats.rankUpKanji.push(label);
+      }
+    }
+    if (saveRes.stampEarnedToday) {
+      this.sessionStats.stampEarnedToday = true;
+    }
+    if (saveRes.milestoneUnlocked) {
+      this.sessionStats.milestoneUnlocked = saveRes.milestoneUnlocked;
     }
     if (misses > 0) {
       const already = this.sessionStats.reviewNeededQuestions.some((item) => item.uid === q.uid);
@@ -559,10 +618,34 @@ class MofuTypingApp {
       lvBanner.textContent = `🐿️ 現在 Lv.${this.storage.character.level}（次のレベルまで あと ${req - this.storage.character.exp} EXP）`;
     }
 
-    // 新しく学んだ漢字
+    // どんぐりスタンプ獲得＆マイルストーン達成バナー
+    const stampBanner = document.getElementById("res-stamp-banner");
+    if (stampBanner) {
+      if (st.milestoneUnlocked) {
+        const m = st.milestoneUnlocked;
+        stampBanner.style.display = "block";
+        stampBanner.textContent = m.itemAlreadyOwned
+          ? `🎉 どんぐりスタンプ ${m.count}個達成！ +${m.bonusPoints + 80}pt ゲット！（アイテム所持済みボーナス含む）`
+          : `🎉 どんぐりスタンプ ${m.count}個達成！ ${m.rewardName} ＋ ${m.bonusPoints}pt をゲットしたよ！`;
+      } else if (st.stampEarnedToday) {
+        const totalStamps = (this.storage.player.stampDates || []).length;
+        stampBanner.style.display = "block";
+        stampBanner.textContent = `🌰 きょうのどんぐりスタンプをゲット！（累計 ${totalStamps} こ）`;
+      } else {
+        stampBanner.style.display = "none";
+      }
+    }
+
+    // 新しく学んだ漢字 ／ ランクアップした漢字
     const newKanjiEl = document.getElementById("res-new-kanji");
-    newKanjiEl.textContent =
-      st.newlyLearnedKanji.length > 0 ? st.newlyLearnedKanji.join(" ・ ") : "なし（復習バッチリ！）";
+    const parts = [];
+    if (st.newlyLearnedKanji.length > 0) {
+      parts.push(`🌱 新規: ${st.newlyLearnedKanji.join("・")}`);
+    }
+    if (st.rankUpKanji && st.rankUpKanji.length > 0) {
+      parts.push(`✨ ランクUP: ${st.rankUpKanji.join("・")}`);
+    }
+    newKanjiEl.textContent = parts.length > 0 ? parts.join(" ／ ") : "復習バッチリ！";
 
     // 復習リスト
     const reviewListEl = document.getElementById("res-review-list");

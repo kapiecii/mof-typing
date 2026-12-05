@@ -93,6 +93,18 @@
             </button>
           </div>
 
+          <div class="mofu-card" style="padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <h2 class="mofu-card-title" style="margin-bottom: 0; font-size: 1.15rem;">📔 どんぐりスタンプ帳</h2>
+              <span class="metric-chip" id="home-stamp-total">累計 0 こ</span>
+            </div>
+            <div class="stamp-card-grid" id="home-stamp-grid"></div>
+            <div class="stamp-meta-row">
+              <span id="home-stamp-today-hint">きょう あと5問クリアでスタンプ！</span>
+              <span id="home-stamp-next-milestone" style="color: var(--accent-orange-dark);">つぎのごほうび: 5こで 🎩 どんぐりベレー帽</span>
+            </div>
+          </div>
+
           <div class="mofu-card">
             <h2 class="mofu-card-title">🌰 おせわ・漢字ずかん</h2>
             <div class="home-menu-grid">
@@ -323,9 +335,11 @@
               </div>
             </div>
 
+            <div id="res-stamp-banner" style="display: none; margin-top: 12px; background: linear-gradient(135deg, #FFF7DC 0%, #FFE7A8 100%); border: 2px solid #E5A924; border-radius: 12px; padding: 10px 14px; font-weight: 900; color: #7A4B00;"></div>
+
             <div style="margin-top: 12px; background: var(--sub-leaf-light); border-radius: 12px; padding: 10px 14px;">
-              <div style="font-size: 0.82rem; color: var(--main-green-dark); font-weight: 800;">🌱 新しく学んだ漢字</div>
-              <div id="res-new-kanji" style="font-size: 1.2rem; font-weight: 900; margin-top: 2px;">愛 ・ 案</div>
+              <div style="font-size: 0.82rem; color: var(--main-green-dark); font-weight: 800;">🌱 新しく学んだ漢字 ／ ✨ ランクアップした漢字</div>
+              <div id="res-new-kanji" style="font-size: 1.1rem; font-weight: 900; margin-top: 2px;">愛 ・ 案</div>
             </div>
 
             <div style="margin-top: 12px;">
@@ -413,12 +427,15 @@
           <span class="metric-chip" id="dict-count-label">202 / 202 漢字</span>
         </div>
 
+        <div class="dict-rank-summary" id="dict-rank-summary"></div>
+
         <div class="dict-toolbar">
           <div class="dict-filter-tabs">
             <button type="button" class="choice-btn selected" data-dict-filter="all">すべて</button>
             <button type="button" class="choice-btn" data-dict-filter="unlearned">未学習</button>
             <button type="button" class="choice-btn" data-dict-filter="learning">学習中</button>
             <button type="button" class="choice-btn" data-dict-filter="mastered">習得済み</button>
+            <button type="button" class="choice-btn" data-dict-filter="gold">🥇 きん・にじ</button>
             <button type="button" class="choice-btn" data-dict-filter="weak">苦手な漢字</button>
           </div>
 

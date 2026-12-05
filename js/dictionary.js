@@ -112,6 +112,12 @@ function masteryLabel(m) {
   return "未学習";
 }
 
+function rankChipLabel(rank) {
+  if (rank === null || rank === undefined) return "なし";
+  const meta = typeof getRankMeta === "function" ? getRankMeta(rank) : null;
+  return meta ? meta.shortLabel : masteryLabel(rank);
+}
+
 class DictionaryController {
   constructor({ kanjiList, storage, onStartPractice }) {
     this.kanjiList = kanjiList;
@@ -142,6 +148,7 @@ class DictionaryController {
       if (this.filterStatus === "unlearned" && st.overallStatus !== "unlearned") return false;
       if (this.filterStatus === "learning" && st.overallStatus !== "learning") return false;
       if (this.filterStatus === "mastered" && st.overallStatus !== "mastered") return false;
+      if (this.filterStatus === "gold" && st.overallRank < 4) return false;
       if (this.filterStatus === "weak" && !st.isWeak) return false;
 
       if (q) {
@@ -164,6 +171,19 @@ class DictionaryController {
 
   renderGrid(containerEl, countLabelEl) {
     if (!containerEl) return;
+    const summaryEl = document.getElementById("dict-rank-summary");
+    if (summaryEl && typeof getGlobalLearningSummary === "function") {
+      const sum = getGlobalLearningSummary(this.kanjiList, this.storage);
+      const rc = sum.rankCounts || {};
+      summaryEl.innerHTML = `
+        <span class="rank-summary-pill">👑 にじ: ${rc[5] || 0}</span>
+        <span class="rank-summary-pill">🥇 きん: ${rc[4] || 0}</span>
+        <span class="rank-summary-pill">🥈 ぎん: ${rc[3] || 0}</span>
+        <span class="rank-summary-pill">🥉 どう: ${rc[2] || 0}</span>
+        <span class="rank-summary-pill">🌱 めばえ: ${rc[1] || 0}</span>
+      `;
+    }
+
     const list = this.getFilteredList();
     if (countLabelEl) {
       countLabelEl.textContent = `${list.length} / ${this.kanjiList.length} 漢字`;
@@ -182,14 +202,21 @@ class DictionaryController {
         const st = getKanjiMasteryStatus(item, this.storage);
         const onText = item.on ? item.on.yomi : "—";
         const kunText = item.kun ? item.kun.yomi : "—";
-        const onClass = item.on ? `m-${st.onMastery}` : "m-0";
-        const kunClass = item.kun ? `m-${st.kunMastery}` : "m-0";
+        const onClass = item.on ? `r-${st.onRank}` : "m-0";
+        const kunClass = item.kun ? `r-${st.kunRank}` : "m-0";
+        const overallMeta = typeof getRankMeta === "function" ? getRankMeta(st.overallRank) : { key: "none", shortLabel: "" };
+        const cardRankClass = st.overallRank >= 2 ? `rank-${overallMeta.key}` : "";
+        const topRightBadge = st.isWeak
+          ? "💦苦手"
+          : st.overallRank >= 2
+          ? overallMeta.shortLabel
+          : "";
 
         return `
-          <button type="button" class="dict-kanji-card" data-kanji-id="${item.id}">
+          <button type="button" class="dict-kanji-card ${cardRankClass}" data-kanji-id="${item.id}">
             <div style="display:flex; justify-content:space-between; width:100%; font-size:0.72rem; color:var(--text-muted); font-weight:800;">
               <span>No.${item.index}</span>
-              <span>${st.isWeak ? "💦苦手" : st.overallStatus === "mastered" ? "👑習得" : ""}</span>
+              <span>${topRightBadge}</span>
             </div>
             <div class="dict-kanji-char">${item.kanji}</div>
             <div style="font-size:0.78rem; color:var(--text-brown); font-weight:700; text-align:center; line-height:1.3;">
@@ -199,12 +226,12 @@ class DictionaryController {
             <div class="dict-mastery-row">
               ${
                 item.on
-                  ? `<span class="mastery-chip ${onClass}">音:${masteryLabel(st.onMastery)}</span>`
+                  ? `<span class="mastery-chip ${onClass}">音:${rankChipLabel(st.onRank)}</span>`
                   : `<span class="mastery-chip m-0">音:なし</span>`
               }
               ${
                 item.kun
-                  ? `<span class="mastery-chip ${kunClass}">訓:${masteryLabel(st.kunMastery)}</span>`
+                  ? `<span class="mastery-chip ${kunClass}">訓:${rankChipLabel(st.kunRank)}</span>`
                   : `<span class="mastery-chip m-0">訓:なし</span>`
               }
             </div>
@@ -245,12 +272,20 @@ class DictionaryController {
         rec && rec.correctKeys + rec.misses > 0
           ? `${Math.round((rec.correctKeys / (rec.correctKeys + rec.misses)) * 100)}%`
           : "未挑戦";
+      const rank = typeof getReadingRank === "function" ? getReadingRank(rec) : rec ? rec.mastery : 0;
+      const studyDays = rec && Array.isArray(rec.studyDates) ? rec.studyDates.length : 0;
+      const noHintClears = (rec && rec.noHintClears) || 0;
+      const nextHint = typeof getNextRankHint === "function" ? getNextRankHint(rec) : "";
 
       return `
         <div class="mofu-card" style="background:var(--bg-cream); display:flex; flex-direction:column; gap:10px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="reading-type-badge ${badgeClass}">${label}：${entry.yomi}</span>
-            <span class="mastery-chip m-${rec ? rec.mastery : 0}">${masteryLabel(rec ? rec.mastery : 0)}（正答率: ${acc}）</span>
+            <span class="mastery-chip r-${rank}">${rankChipLabel(rank)}（正答率: ${acc}）</span>
+          </div>
+          <div style="font-size:0.78rem; color:var(--text-brown); background:#fff; padding:6px 10px; border-radius:10px; border:1px dashed var(--aux-beige); font-weight:700;">
+            <div>📅 学習日数: ${studyDays}日 ／ クリア: ${(rec && rec.cleared) || 0}回 ／ 🙈 ノーヒント: ${noHintClears}回</div>
+            <div style="color:var(--main-green-dark); margin-top:2px;">✨ ${nextHint}</div>
           </div>
           <div style="font-size:1.18rem; font-weight:900; color:var(--text-brown-dark);">
             ${entry.sentenceHtml}

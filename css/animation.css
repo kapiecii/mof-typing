@@ -37,3 +37,21 @@
 .bounce-anim {
   animation: gentleBounce 2s infinite ease-in-out;
 }
+
+@keyframes cardShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  55%, 100% {
+    transform: translateX(220%) skewX(-22deg);
+  }
+}
+
+@keyframes rainbowGlow {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}

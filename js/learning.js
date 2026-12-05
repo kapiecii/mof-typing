@@ -154,6 +154,55 @@ function selectQuestions({
   return shuffleArray(allPool).slice(0, count);
 }
 
+const MASTERY_RANKS = [
+  { rank: 0, key: "none", icon: "・", label: "未学習", shortLabel: "未学習" },
+  { rank: 1, key: "sprout", icon: "🌱", label: "めばえ", shortLabel: "🌱めばえ" },
+  { rank: 2, key: "bronze", icon: "🥉", label: "どう", shortLabel: "🥉どう" },
+  { rank: 3, key: "silver", icon: "🥈", label: "ぎん", shortLabel: "🥈ぎん" },
+  { rank: 4, key: "gold", icon: "🥇", label: "きん", shortLabel: "🥇きん" },
+  { rank: 5, key: "rainbow", icon: "👑", label: "にじ", shortLabel: "👑にじ" },
+];
+
+function getRankMeta(rank) {
+  const idx = Math.max(0, Math.min(MASTERY_RANKS.length - 1, Number(rank) || 0));
+  return MASTERY_RANKS[idx];
+}
+
+function getReadingRank(rec) {
+  if (!rec || rec.attempts <= 0) return 0;
+  const studyDays = Array.isArray(rec.studyDates)
+    ? rec.studyDates.length
+    : rec.lastPlayed
+    ? 1
+    : 0;
+  const cleared = rec.cleared || 0;
+  const noHint = rec.noHintClears || 0;
+
+  if (studyDays >= 5 || (noHint >= 2 && studyDays >= 3)) return 5; // にじ
+  if (studyDays >= 3 || (noHint >= 1 && cleared >= 3)) return 4; // きん
+  if (studyDays >= 2 || cleared >= 3) return 3; // ぎん
+  if (rec.mastery >= 2) return 2; // どう
+  return 1; // めばえ
+}
+
+function getNextRankHint(rec) {
+  const rank = getReadingRank(rec);
+  const studyDays = Array.isArray(rec && rec.studyDates) ? rec.studyDates.length : rec && rec.lastPlayed ? 1 : 0;
+  const cleared = (rec && rec.cleared) || 0;
+  const noHint = (rec && rec.noHintClears) || 0;
+
+  if (rank === 0) return "まずは1回タイピングしてみよう！";
+  if (rank === 1) return "つぎ(🥉どう): もう1回クリア、またはノーミスで達成";
+  if (rank === 2) return `つぎ(🥈ぎん): 別の日にあと${Math.max(1, 2 - studyDays)}日練習（または合計3回クリア）`;
+  if (rank === 3) {
+    return `つぎ(🥇きん): 別の日にあと${Math.max(1, 3 - studyDays)}日練習（またはノーヒント1回＋計3回）`;
+  }
+  if (rank === 4) {
+    return `つぎ(👑にじ): 別の日にあと${Math.max(1, 5 - studyDays)}日練習（またはノーヒントあと${Math.max(1, 2 - noHint)}回＋3日）`;
+  }
+  return `最高ランク達成！（${studyDays}日学習・計${cleared}回クリア）`;
+}
+
 function getKanjiMasteryStatus(kanjiItem, storage) {
   const hasOn = Boolean(kanjiItem.on);
   const hasKun = Boolean(kanjiItem.kun);
@@ -163,8 +212,13 @@ function getKanjiMasteryStatus(kanjiItem, storage) {
 
   const onMastery = onRec ? onRec.mastery : null;
   const kunMastery = kunRec ? kunRec.mastery : null;
+  const onRank = onRec ? getReadingRank(onRec) : null;
+  const kunRank = kunRec ? getReadingRank(kunRec) : null;
 
   const activeRecords = [onRec, kunRec].filter(Boolean);
+  const activeRanks = [onRank, kunRank].filter((r) => r !== null);
+  const overallRank = activeRanks.length > 0 ? Math.min(...activeRanks) : 0;
+
   const totalAttempts = activeRecords.reduce((s, r) => s + r.attempts, 0);
   const totalMisses = activeRecords.reduce((s, r) => s + r.misses, 0);
   const totalCorrect = activeRecords.reduce((s, r) => s + r.correctKeys, 0);
@@ -191,6 +245,9 @@ function getKanjiMasteryStatus(kanjiItem, storage) {
   return {
     onMastery,
     kunMastery,
+    onRank,
+    kunRank,
+    overallRank,
     overallStatus,
     isWeak,
     totalAttempts,
@@ -208,12 +265,14 @@ function getGlobalLearningSummary(kanjiList, storage) {
   let dueReviewCount = 0;
   let mostOverdueKanji = null;
   let maxOverdueScore = -1;
+  const rankCounts = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 
   for (const k of kanjiList) {
     const st = getKanjiMasteryStatus(k, storage);
     if (st.overallStatus === "mastered") masteredKanjiCount += 1;
     else if (st.overallStatus === "learning") learningKanjiCount += 1;
     if (st.isWeak) weakKanjiCount += 1;
+    rankCounts[st.overallRank] = (rankCounts[st.overallRank] || 0) + 1;
 
     for (const rec of [st.onRec, st.kunRec]) {
       if (!rec) continue;
@@ -236,5 +295,7 @@ function getGlobalLearningSummary(kanjiList, storage) {
     weakKanjiCount,
     dueReviewCount,
     mostOverdueKanji,
+    rankCounts,
+    goldOrAboveCount: (rankCounts[4] || 0) + (rankCounts[5] || 0),
   };
 }
