@@ -1,8 +1,8 @@
 /* Mode Select Screen */
 .mode-cards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
   margin-bottom: 20px;
 }
 
@@ -47,7 +47,7 @@
 
 .settings-row-group {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -248,6 +248,18 @@
 
 .sentence-kana-guide .kana-done {
   color: var(--success-green);
+}
+
+.kana-hidden-mask {
+  color: var(--text-muted);
+  opacity: 0.65;
+  letter-spacing: 0.14em;
+}
+
+.kanji-yomi-hidden {
+  background: #F4EAD8 !important;
+  color: var(--text-muted) !important;
+  border-style: dashed !important;
 }
 
 .sentence-kana-guide .kana-current {

@@ -119,15 +119,20 @@
             <div class="mode-title">新しい漢字を学ぶ</div>
             <div class="mode-desc">まだ練習していない漢字や、練習回数が少ない漢字から優先して出題します。</div>
           </button>
+          <button type="button" class="mode-option-card" data-mode="spaced">
+            <div class="mode-icon">🕰️</div>
+            <div class="mode-title">ひさしぶり復習</div>
+            <div class="mode-desc">最後に練習してから時間が経った漢字から優先して出題し、記憶を定着させます。</div>
+          </button>
           <button type="button" class="mode-option-card" data-mode="review">
             <div class="mode-icon">🔄</div>
-            <div class="mode-title">復習する</div>
+            <div class="mode-title">にがて復習</div>
             <div class="mode-desc">これまでにミスがあった問題や、まだ習得していない問題を優先して練習します。</div>
           </button>
           <button type="button" class="mode-option-card" data-mode="random">
             <div class="mode-icon">🎲</div>
             <div class="mode-title">ランダムチャレンジ</div>
-            <div class="mode-desc">小学4年生の全202漢字（341例文）からランダムに出題します。</div>
+            <div class="mode-desc">小学4年生の全202漢字からランダムに出題します。</div>
           </button>
         </div>
 
@@ -157,6 +162,14 @@
               <button type="button" class="choice-btn" data-diff-choice="challenge">チャレンジ(1.5倍)</button>
             </div>
           </div>
+
+          <div class="stat-box" style="text-align: left;">
+            <div class="stat-label">🙈 よみがな表示（思い出し練習）</div>
+            <div class="setting-pill-group">
+              <button type="button" class="choice-btn selected" data-hide-yomi-choice="false">あり</button>
+              <button type="button" class="choice-btn" data-hide-yomi-choice="true">かくす (+10pt)</button>
+            </div>
+          </div>
         </div>
 
         <div style="display: flex; justify-content: center; gap: 16px;">
@@ -174,6 +187,9 @@
           <span class="metric-chip" id="typing-q-progress">問題 1 / 5</span>
           <button type="button" class="btn btn-sub btn-sm" id="typing-speak-btn" title="例文を読み上げる">
             🔊 読み上げ
+          </button>
+          <button type="button" class="btn btn-sub btn-sm" id="typing-hint-btn" title="よみがなヒントを表示する" style="display: none;">
+            💡 ヒントを見る
           </button>
           <button type="button" class="btn btn-sub btn-sm" id="typing-retry-sentence-btn" title="この問題を最初から打ち直す">
             ↺ やり直す

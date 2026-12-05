@@ -38,6 +38,41 @@ function shuffleArray(arr) {
   return copy;
 }
 
+const SPACED_REVIEW_INTERVALS_DAYS = [1, 3, 7, 14, 30];
+
+function getDaysSinceLastPlayed(lastPlayedIso) {
+  if (!lastPlayedIso) return null;
+  const ts = Date.parse(lastPlayedIso);
+  if (Number.isNaN(ts)) return null;
+  return Math.max(0, (Date.now() - ts) / (1000 * 60 * 60 * 24));
+}
+
+function getRecommendedReviewIntervalDays(rec) {
+  if (!rec || rec.attempts <= 0) return 0;
+  const idx = Math.min(
+    SPACED_REVIEW_INTERVALS_DAYS.length - 1,
+    Math.max(0, (rec.cleared || 1) - 1)
+  );
+  return SPACED_REVIEW_INTERVALS_DAYS[idx];
+}
+
+function getSpacedReviewScore(rec) {
+  if (!rec || rec.attempts <= 0) return -1;
+  const days = getDaysSinceLastPlayed(rec.lastPlayed);
+  const interval = getRecommendedReviewIntervalDays(rec);
+  if (days === null) return 1;
+  // 推奨間隔に対する経過比率（1.0以上で「復習どき」）
+  const ratio = days / Math.max(1, interval);
+  return ratio * 100 + Math.min(days, 60);
+}
+
+function isDueForSpacedReview(rec) {
+  if (!rec || rec.attempts <= 0) return false;
+  const days = getDaysSinceLastPlayed(rec.lastPlayed);
+  if (days === null) return true;
+  return days >= getRecommendedReviewIntervalDays(rec);
+}
+
 function selectQuestions({
   kanjiList,
   storage,
@@ -76,14 +111,39 @@ function selectQuestions({
     return combined.slice(0, count);
   }
 
+  if (mode === "spaced") {
+    // ひさしぶり復習: lastPlayed から時間が経っている学習済み問題を優先出題
+    const learned = [];
+    const unlearned = [];
+    for (const q of shuffleArray(allPool)) {
+      const rec = storage.getReadingRecord(q.kanjiId, q.readingType);
+      if (rec.attempts > 0) {
+        learned.push({
+          q,
+          score: getSpacedReviewScore(rec),
+          days: getDaysSinceLastPlayed(rec.lastPlayed) || 0,
+        });
+      } else {
+        unlearned.push(q);
+      }
+    }
+    learned.sort((a, b) => b.score - a.score);
+    const combined = [...learned.map((item) => item.q), ...unlearned];
+    return combined.slice(0, count);
+  }
+
   if (mode === "review") {
-    // ミスが多い問題・習熟度が低い学習中問題を優先
+    // ミスが多い問題・習熟度が低い学習中問題・最後に解いてから日が経った問題を優先
     const scored = shuffleArray(allPool).map((q) => {
       const rec = storage.getReadingRecord(q.kanjiId, q.readingType);
       let priority = 0;
       if (rec.attempts > 0 && rec.misses > 0) priority += 50 + rec.misses * 10;
       if (rec.mastery === 1) priority += 30;
       if (rec.attempts === 0) priority += 10;
+      if (rec.attempts > 0) {
+        const days = getDaysSinceLastPlayed(rec.lastPlayed) || 0;
+        priority += Math.min(40, Math.floor(days * 4));
+      }
       return { q, priority };
     });
     scored.sort((a, b) => b.priority - a.priority);
@@ -145,12 +205,27 @@ function getGlobalLearningSummary(kanjiList, storage) {
   let masteredKanjiCount = 0;
   let learningKanjiCount = 0;
   let weakKanjiCount = 0;
+  let dueReviewCount = 0;
+  let mostOverdueKanji = null;
+  let maxOverdueScore = -1;
 
   for (const k of kanjiList) {
     const st = getKanjiMasteryStatus(k, storage);
     if (st.overallStatus === "mastered") masteredKanjiCount += 1;
     else if (st.overallStatus === "learning") learningKanjiCount += 1;
     if (st.isWeak) weakKanjiCount += 1;
+
+    for (const rec of [st.onRec, st.kunRec]) {
+      if (!rec) continue;
+      if (isDueForSpacedReview(rec)) {
+        dueReviewCount += 1;
+      }
+      const sc = getSpacedReviewScore(rec);
+      if (sc > maxOverdueScore) {
+        maxOverdueScore = sc;
+        mostOverdueKanji = k.kanji;
+      }
+    }
   }
 
   return {
@@ -159,5 +234,7 @@ function getGlobalLearningSummary(kanjiList, storage) {
     learningKanjiCount,
     unlearnedKanjiCount: kanjiList.length - masteredKanjiCount - learningKanjiCount,
     weakKanjiCount,
+    dueReviewCount,
+    mostOverdueKanji,
   };
 }

@@ -4,7 +4,14 @@ function getRequiredExpForLevel(level) {
   return 80 + (level - 1) * 40;
 }
 
-function calculateQuestionReward({ charCount, misses, maxCombo, difficulty, isReviewTarget }) {
+function calculateQuestionReward({
+  charCount,
+  misses,
+  maxCombo,
+  difficulty,
+  isReviewTarget,
+  hideYomiNoHint = false,
+}) {
   // 基本ポイント: 文字数ボーナス + ベース
   const basePt = difficulty === "challenge" ? 20 : 12;
   const lengthPt = Math.max(4, Math.round(charCount * 0.6));
@@ -12,14 +19,20 @@ function calculateQuestionReward({ charCount, misses, maxCombo, difficulty, isRe
   const accuracyBonus = misses === 0 ? 10 : misses <= 2 ? 5 : 2;
   const comboBonus = Math.min(15, Math.floor(maxCombo / 5) * 2);
   const reviewBonus = isReviewTarget ? 5 : 0;
+  const recallBonus = hideYomiNoHint ? 10 : 0;
 
-  const points = basePt + lengthPt + accuracyBonus + comboBonus + reviewBonus;
-  const exp = 18 + (misses === 0 ? 12 : 5) + (difficulty === "challenge" ? 8 : 0);
+  const points = basePt + lengthPt + accuracyBonus + comboBonus + reviewBonus + recallBonus;
+  const exp =
+    18 +
+    (misses === 0 ? 12 : 5) +
+    (difficulty === "challenge" ? 8 : 0) +
+    (hideYomiNoHint ? 8 : 0);
 
   return {
     points,
     exp,
     isPerfect: misses === 0,
+    recallBonus,
   };
 }
 

@@ -7,16 +7,18 @@ class MofuTypingApp {
 
     this.currentScreen = "home";
     // 学習モード選択状態
-    this.selectedMode = "new"; // new | review | random
+    this.selectedMode = "new"; // new | spaced | review | random
     this.selectedCount = this.storage.settings.defaultCount || 5;
     this.selectedReading = "both"; // both | on | kun
     this.selectedDifficulty = "normal"; // normal | challenge
+    this.selectedHideYomi = false; // よみがな隠し（思い出しチャレンジ）
 
     // タイピングセッション状態
     this.activeQuestions = [];
     this.currentQIndex = 0;
     this.typingSession = null;
     this.waitingNextEnter = false;
+    this.hintRevealedForCurrentQ = false;
     this.directIframeUrlMode = false;
 
     // 今回のセット集計
@@ -134,14 +136,32 @@ class MofuTypingApp {
     document.getElementById("home-stat-today").textContent = `${player.todayCount} 問`;
     document.getElementById("home-stat-points").textContent = `${player.currentPoints} pt`;
 
+    const quickBtn = document.getElementById("home-Quick5-btn");
+    const defaultCount = this.storage.settings.defaultCount || 5;
+    if (summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0) {
+      quickBtn.textContent =
+        summary.dueReviewCount > 0
+          ? `🕰️ ひさしぶり復習（おさらい対象 ${summary.dueReviewCount}問 / ${defaultCount}問スタート）`
+          : `🕰️ ひさしぶり復習（おすすめ${defaultCount}問）`;
+    } else {
+      quickBtn.textContent = `⚡ すぐにはじめる（おすすめ${defaultCount}問）`;
+    }
+
     const greetings = [
       "今日もいっしょに回し車で走ろう！🌰",
       "タイピングするとボクが元気よく走るよ！",
       `今は ${summary.masteredKanjiCount} 個の漢字をマスターしたね！`,
       "木の実を食べるとレベルアップしちゃうよ♪",
     ];
+    if (summary.mostOverdueKanji && (summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0)) {
+      greetings.unshift(
+        `「${summary.mostOverdueKanji}」はそろそろおさらいどきかも？いっしょに復習しよう！🌰`
+      );
+    }
     document.getElementById("home-speech-text").textContent =
-      greetings[Math.floor(Math.random() * greetings.length)];
+      summary.mostOverdueKanji && (summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0)
+        ? greetings[0]
+        : greetings[Math.floor(Math.random() * greetings.length)];
   }
 
   // 02. 学習モード選択画面
@@ -157,6 +177,9 @@ class MofuTypingApp {
     });
     document.querySelectorAll("[data-diff-choice]").forEach((btn) => {
       btn.classList.toggle("selected", btn.dataset.diffChoice === this.selectedDifficulty);
+    });
+    document.querySelectorAll("[data-hide-yomi-choice]").forEach((btn) => {
+      btn.classList.toggle("selected", (btn.dataset.hideYomiChoice === "true") === this.selectedHideYomi);
     });
   }
 
@@ -182,6 +205,7 @@ class MofuTypingApp {
     this.sessionStats = {
       mode: config.mode,
       difficulty: config.difficulty,
+      hideYomi: Boolean(config.hideYomi),
       totalQuestions: questions.length,
       clearedCount: 0,
       totalCorrectKeys: 0,
@@ -211,6 +235,7 @@ class MofuTypingApp {
     }
 
     this.waitingNextEnter = false;
+    this.hintRevealedForCurrentQ = false;
     this.typingSession = new TypingSession(q.typingKana || q.kana);
 
     // 進捗表示
@@ -242,11 +267,26 @@ class MofuTypingApp {
     }
 
     document.getElementById("typing-next-btn").style.display = "none";
-    document.getElementById("typing-speech-bubble").textContent =
-      "ローマ字でキーをおしてね！エゾリスが走るよ🐿️";
 
-    // 音声読み上げ（読み間違い防止のため読みがなを使用）
-    speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, this.storage.settings.speech);
+    const isHideYomi = Boolean(this.sessionStats && this.sessionStats.hideYomi);
+    const hintBtn = document.getElementById("typing-hint-btn");
+    if (hintBtn) {
+      hintBtn.style.display = isHideYomi ? "inline-flex" : "none";
+      hintBtn.textContent = "💡 ヒントを見る";
+    }
+
+    if (isHideYomi) {
+      document.getElementById("typing-speech-bubble").textContent =
+        "🙈 漢字のよみを思い出して打ってみよう！（迷ったら「💡 ヒントを見る」をおしてね）";
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    } else {
+      document.getElementById("typing-speech-bubble").textContent =
+        "ローマ字でキーをおしてね！エゾリスが走るよ🐿️";
+      // 音声読み上げ（読み間違い防止のため読みがなを使用）
+      speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, this.storage.settings.speech);
+    }
 
     this.updateTypingView();
   }
@@ -255,13 +295,34 @@ class MofuTypingApp {
     if (!this.typingSession) return;
     const disp = this.typingSession.getDisplayState();
     const q = this.activeQuestions[this.currentQIndex];
+    const isYomiHidden =
+      Boolean(this.sessionStats && this.sessionStats.hideYomi) &&
+      !this.hintRevealedForCurrentQ &&
+      !this.typingSession.isCompleted();
+
+    // 対象漢字の読み表示
+    const yomiEl = document.getElementById("typing-kanji-yomi");
+    if (yomiEl && q) {
+      if (isYomiHidden) {
+        yomiEl.textContent = "読み：？？？";
+        yomiEl.classList.add("kanji-yomi-hidden");
+      } else {
+        yomiEl.textContent = `読み：${q.yomi}`;
+        yomiEl.classList.remove("kanji-yomi-hidden");
+      }
+    }
 
     // かな進捗
     const kanaEl = document.getElementById("typing-kana-guide");
-    kanaEl.innerHTML = `<span class="kana-done">${disp.doneKana}</span><span class="kana-current">${disp.currentKana}</span><span>${disp.upcomingKana}</span>`;
+    if (isYomiHidden) {
+      kanaEl.innerHTML = `<span class="kana-done">${disp.doneKana}</span><span class="kana-hidden-mask">？？？</span>`;
+    } else {
+      kanaEl.innerHTML = `<span class="kana-done">${disp.doneKana}</span><span class="kana-current">${disp.currentKana}</span><span>${disp.upcomingKana}</span>`;
+    }
 
-    // ローマ字ガイド表示（チャレンジモードかつミス0の間は未入力部分を隠す演出）
+    // ローマ字ガイド表示（よみがな隠し中、またはチャレンジモードかつミス0の間は未入力部分を隠す演出）
     const showGuide =
+      !isYomiHidden &&
       this.storage.settings.romajiGuide &&
       (this.sessionStats.difficulty !== "challenge" || this.typingSession.missCount > 0);
 
@@ -276,7 +337,10 @@ class MofuTypingApp {
 
     // 複数入力表記のヒント（shi / si など）
     const altHintEl = document.getElementById("typing-alt-hint");
-    if (disp.altOptions && disp.altOptions.length > 1) {
+    if (isYomiHidden) {
+      altHintEl.textContent =
+        "🙈 よみがなを思い出し中！迷ったら「💡 ヒントを見る」や「🔊 読み上げ」をおしてね（減点なし）";
+    } else if (disp.altOptions && disp.altOptions.length > 1) {
       altHintEl.textContent = `💡 入力パターン: ${disp.altOptions.join(" / ")} のどれでもOK！`;
     } else {
       altHintEl.textContent = `💡 ${q ? q.explanation : ""}`;
@@ -350,8 +414,12 @@ class MofuTypingApp {
       if (this.renderers.typing) {
         this.renderers.typing.triggerMiss();
       }
-      document.getElementById("typing-speech-bubble").textContent =
-        `おっと！「${res.expectedChar.toUpperCase()}」をおしてみてね🌱（ポイントは減らないよ）`;
+      const isYomiHidden =
+        Boolean(this.sessionStats && this.sessionStats.hideYomi) &&
+        !this.hintRevealedForCurrentQ;
+      document.getElementById("typing-speech-bubble").textContent = isYomiHidden
+        ? "おっと！ちがうキーだよ🌱 迷ったら「💡 ヒントを見る」をおしてね（減点なし）"
+        : `おっと！「${res.expectedChar.toUpperCase()}」をおしてみてね🌱（ポイントは減らないよ）`;
       this.updateTypingView(true);
     }
   }
@@ -362,12 +430,16 @@ class MofuTypingApp {
     const correctKeys = this.typingSession.correctKeyCount;
     const misses = this.typingSession.missCount;
 
+    const hideYomiNoHint =
+      Boolean(this.sessionStats.hideYomi) && !this.hintRevealedForCurrentQ;
+
     const reward = calculateQuestionReward({
       charCount: correctKeys,
       misses,
       maxCombo: this.typingSession.maxCombo,
       difficulty: this.sessionStats.difficulty,
-      isReviewTarget: this.sessionStats.mode === "review",
+      isReviewTarget: this.sessionStats.mode === "review" || this.sessionStats.mode === "spaced",
+      hideYomiNoHint,
     });
 
     this.sound.playQuestionClear(reward.isPerfect);
@@ -405,10 +477,18 @@ class MofuTypingApp {
       if (!already) this.sessionStats.reviewNeededQuestions.push(q);
     }
 
+    // クリア時は答え合わせとして読みがな・かな全文を表示
+    this.updateTypingView(false);
+
     document.getElementById("typing-points").textContent = `${this.sessionStats.pointsEarned} pt`;
-    document.getElementById("typing-speech-bubble").textContent = reward.isPerfect
-      ? `🌟 ノーミスクリア！ +${reward.points}pt ゲット！ (Enterで次へ)`
-      : `✨ クリア！ +${reward.points}pt ゲット！ (Enterで次へ)`;
+    if (hideYomiNoHint) {
+      document.getElementById("typing-speech-bubble").textContent =
+        `🧠 ノーヒントで読めた！ +${reward.points}pt ゲット！ (Enterで次へ)`;
+    } else {
+      document.getElementById("typing-speech-bubble").textContent = reward.isPerfect
+        ? `🌟 ノーミスクリア！ +${reward.points}pt ゲット！ (Enterで次へ)`
+        : `✨ クリア！ +${reward.points}pt ゲット！ (Enterで次へ)`;
+    }
 
     const nextBtn = document.getElementById("typing-next-btn");
     nextBtn.style.display = "inline-flex";
@@ -777,11 +857,14 @@ class MofuTypingApp {
     document.getElementById("home-care-btn").addEventListener("click", () => this.showScreen("care"));
     document.getElementById("home-dict-btn").addEventListener("click", () => this.showScreen("dictionary"));
     document.getElementById("home-Quick5-btn").addEventListener("click", () => {
+      const summary = getGlobalLearningSummary(this.kanjiList, this.storage);
+      const useSpaced = summary.unlearnedKanjiCount === 0 || summary.dueReviewCount > 0;
       this.startTypingSession({
-        mode: "new",
+        mode: useSpaced ? "spaced" : "new",
         count: this.storage.settings.defaultCount || 5,
         readingFilter: "both",
         difficulty: "normal",
+        hideYomi: false,
       });
     });
 
@@ -810,12 +893,19 @@ class MofuTypingApp {
         this.renderModeScreen();
       });
     });
+    document.querySelectorAll("[data-hide-yomi-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        this.selectedHideYomi = btn.dataset.hideYomiChoice === "true";
+        this.renderModeScreen();
+      });
+    });
     document.getElementById("mode-start-btn").addEventListener("click", () => {
       this.startTypingSession({
         mode: this.selectedMode,
         count: this.selectedCount,
         readingFilter: this.selectedReading,
         difficulty: this.selectedDifficulty,
+        hideYomi: this.selectedHideYomi,
       });
     });
 
@@ -835,8 +925,28 @@ class MofuTypingApp {
     document.getElementById("typing-speak-btn").addEventListener("click", (e) => {
       e.currentTarget.blur();
       const q = this.activeQuestions[this.currentQIndex];
-      if (q) speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, true);
+      if (!q) return;
+      if (this.sessionStats && this.sessionStats.hideYomi && !this.hintRevealedForCurrentQ) {
+        this.hintRevealedForCurrentQ = true;
+        const hintBtn = document.getElementById("typing-hint-btn");
+        if (hintBtn) hintBtn.textContent = "👁️ ヒント表示中";
+        this.updateTypingView(false);
+      }
+      speakText(`${q.yomi || q.kanji}。${q.kana || q.sentence}`, true);
     });
+
+    const hintBtnEl = document.getElementById("typing-hint-btn");
+    if (hintBtnEl) {
+      hintBtnEl.addEventListener("click", (e) => {
+        e.currentTarget.blur();
+        if (!this.typingSession || this.waitingNextEnter) return;
+        this.hintRevealedForCurrentQ = true;
+        e.currentTarget.textContent = "👁️ ヒント表示中";
+        document.getElementById("typing-speech-bubble").textContent =
+          "💡 ヒントを表示したよ！読みを確認して打ってみよう🐿️";
+        this.updateTypingView(false);
+      });
+    }
 
     document.getElementById("typing-toggle-iframe-mode").addEventListener("click", (e) => {
       e.currentTarget.blur();
