@@ -1967,10 +1967,15 @@ function getDefaultState() {
       version: SCHEMA_VERSION,
       foods: {
         acorn: 2,
+        apple: 0,
         walnut: 0,
+        chestnut: 0,
         nutset: 0,
+        honey_toast: 0,
         berry: 0,
+        acorn_cake: 0,
         golden_acorn: 0,
+        forest_parfait: 0,
       },
       unlockedHats: ["none"],
       unlockedWheels: ["wood"],
@@ -2039,8 +2044,12 @@ class StorageManager {
     if (!Array.isArray(this.player.claimedMilestones)) {
       this.player.claimedMilestones = [];
     }
-    if (this.inventory && this.inventory.foods && typeof this.inventory.foods.golden_acorn !== "number") {
-      this.inventory.foods.golden_acorn = 0;
+    if (this.inventory && this.inventory.foods) {
+      ["apple", "chestnut", "honey_toast", "acorn_cake", "golden_acorn", "forest_parfait"].forEach((fid) => {
+        if (typeof this.inventory.foods[fid] !== "number") {
+          this.inventory.foods[fid] = 0;
+        }
+      });
     }
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
@@ -2741,33 +2750,53 @@ class TypingSession {
 const SHOP_CATALOG = {
   foods: [
     { id: "acorn", name: "どんぐり", price: 10, icon: "🌰", exp: 10, mood: 8, desc: "森でひろったツヤツヤのどんぐり" },
+    { id: "apple", name: "しゃきしゃきリンゴ", price: 20, icon: "🍎", exp: 18, mood: 10, desc: "あまくてシャキッとみずみずしい森のリンゴ" },
     { id: "walnut", name: "くるみ", price: 30, icon: "🥜", exp: 28, mood: 15, desc: "カリッとおいしい栄養満点くるみ" },
+    { id: "chestnut", name: "ほくほくやきぐり", price: 40, icon: "🍠", exp: 38, mood: 18, desc: "あたたかくて香ばしい森のやきぐり" },
     { id: "nutset", name: "木の実セット", price: 50, icon: "🧺", exp: 50, mood: 25, desc: "いろんな木の実がつまったごちそう" },
+    { id: "honey_toast", name: "はちみつトースト", price: 65, icon: "🍯", exp: 65, mood: 28, desc: "とろ〜り森のはちみつをかけたおやつ" },
     { id: "berry", name: "森のベリー", price: 80, icon: "🫐", exp: 85, mood: 35, desc: "あまずっぱい特別なデザート！" },
+    { id: "acorn_cake", name: "どんぐりケーキ", price: 100, icon: "🍰", exp: 105, mood: 38, desc: "木の実クリームたっぷりのごほうびケーキ！" },
     { id: "golden_acorn", name: "きんのどんぐり", price: 120, icon: "🌟", exp: 130, mood: 40, desc: "ピカピカかがやく伝説のどんぐり！" },
+    { id: "forest_parfait", name: "森のスペシャルパフェ", price: 160, icon: "🍨", exp: 175, mood: 50, desc: "ベリーと木の実が山盛りの夢のパフェ！" },
   ],
   hats: [
     { id: "none", name: "なし", price: 0, icon: "🐿️", desc: "そのままの耳毛がチャームポイント" },
     { id: "leaf", name: "若葉のぼうし", price: 60, icon: "🍃", desc: "森の若葉で作ったかわいい帽子" },
+    { id: "straw_hat", name: "むぎわらぼうし", price: 90, icon: "👒", desc: "おひさまポカポカ！夏にぴったりのぼうし" },
+    { id: "sunglasses", name: "キラキラサングラス", price: 110, icon: "🕶️", desc: "ちょっぴりクールな森のスター気分！" },
     { id: "flower", name: "花かんむり", price: 120, icon: "🌼", desc: "白いお花を編んだかんむり" },
+    { id: "chef_hat", name: "コック帽", price: 140, icon: "👨‍🍳", desc: "おいしいおやつを作る名シェフのぼうし" },
     { id: "ribbon", name: "赤いリボン", price: 150, icon: "🎀", desc: "お出かけ用の素敵なリボン" },
+    { id: "headphone", name: "もふもふヘッドホン", price: 170, icon: "🎧", desc: "リズムにのって楽しくタイピング♪" },
     { id: "beret", name: "どんぐりベレー帽", price: 180, icon: "🎩", desc: "スタンプ5個でも解放！おしゃれなベレー帽", stampMilestone: 5 },
+    { id: "cat_ears", name: "ねこみみカチューシャ", price: 210, icon: "🐱", desc: "ぴょこんとかわいいネコミミの飾り" },
     { id: "crown", name: "どんぐり王冠", price: 250, icon: "👑", desc: "漢字マスターの証！キラキラ王冠" },
+    { id: "angel_halo", name: "てんしのわっか", price: 280, icon: "😇", desc: "ふわふわ光るふしぎな金のわっか" },
     { id: "wizard", name: "森のまほう帽子", price: 320, icon: "🧙", desc: "スタンプ20個でも解放！星柄のまほう帽子", stampMilestone: 20 },
   ],
   wheels: [
     { id: "wood", name: "木の回し車", price: 0, icon: "🪵", desc: "ぬくもりのある手作りの回し車" },
     { id: "leaf_wheel", name: "若葉の回し車", price: 100, icon: "🌿", desc: "緑のツルが巻かれた爽やかな回し車" },
+    { id: "sakura_wheel", name: "さくらの回し車", price: 140, icon: "🌸", desc: "春風に舞うピンク色のやさしい回し車" },
+    { id: "honey_wheel", name: "はちみつ回し車", price: 180, icon: "🍯", desc: "とろ〜り黄金色のあまい香りの回し車" },
     { id: "star_wheel", name: "星屑の回し車", price: 220, icon: "⭐", desc: "走るとキラキラ輝く特別な回し車" },
+    { id: "crystal_wheel", name: "クリスタル回し車", price: 260, icon: "💎", desc: "みずいろに透きとおって輝く氷の回し車" },
     { id: "rainbow_wheel", name: "にじいろ回し車", price: 300, icon: "🌈", desc: "スタンプ15個でも解放！虹色に光る回し車", stampMilestone: 15 },
+    { id: "galaxy_wheel", name: "ぎんがの回し車", price: 360, icon: "🌌", desc: "星空と流れ星がまわる宇宙の回し車！" },
   ],
   roomItems: [
     { id: "window", name: "森の小窓", price: 0, icon: "🪟", desc: "外の森が見える明るい窓" },
     { id: "sprout", name: "若葉の鉢植え", price: 0, icon: "🌱", desc: "お部屋の小さな観葉植物" },
     { id: "cushion", name: "ふかふかクッション", price: 90, icon: "🛋️", desc: "お昼寝にぴったりの切り株クッション" },
+    { id: "rug", name: "ふわふわラグ", price: 110, icon: "🧶", desc: "足もとポカポカのやさしい森のラグ" },
+    { id: "clock", name: "ふくろう時計", price: 130, icon: "🕰️", desc: "振り子がゆれる森のふくろう時計" },
     { id: "shelf", name: "木の実の棚", price: 140, icon: "🗄️", desc: "集めた木の実をかざる宝物棚" },
+    { id: "painting", name: "どんぐりの絵画", price: 160, icon: "🖼️", desc: "金色の額縁に入ったすてきなどんぐりの絵" },
+    { id: "aquarium", name: "小さな水槽", price: 170, icon: "🐠", desc: "お魚がスイスイ泳ぐ小さな水槽" },
     { id: "garland", name: "森のガーランド", price: 180, icon: "🎏", desc: "お部屋が楽しくなる旗かざり" },
     { id: "lantern", name: "ほしぞらランプ", price: 200, icon: "🌙", desc: "スタンプ10個でも解放！やさしく光るランプ", stampMilestone: 10 },
+    { id: "mini_tree", name: "森のミニツリー", price: 210, icon: "🎄", desc: "お星さまが光る小さなもみの木" },
     { id: "bookshelf", name: "かんじの本だな", price: 220, icon: "📚", desc: "学んだ漢字の本がずらりと並ぶ本だな" },
   ],
 };
@@ -2988,6 +3017,25 @@ class MofuCanvasRenderer {
     ctx.lineTo(W, H * 0.85);
     ctx.stroke();
 
+    // ふわふわラグ（床の上・家具の下に敷く）
+    if (roomItems.includes("rug")) {
+      ctx.save();
+      ctx.fillStyle = "#F4DCD0";
+      ctx.strokeStyle = "#D99A7E";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(W * 0.44, H * 0.86, 115, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.ellipse(W * 0.44, H * 0.86, 98, 17, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // 森の小窓
     if (roomItems.includes("window")) {
       const wx = W * 0.08;
@@ -3163,6 +3211,137 @@ class MofuCanvasRenderer {
       }
       ctx.restore();
     }
+
+    // ふくろう時計
+    if (roomItems.includes("clock")) {
+      const kx = W * 0.31;
+      const ky = H * 0.21;
+      const swing = Math.sin(t * 3.2) * 8;
+      ctx.save();
+      // 振り子
+      ctx.strokeStyle = "#8C6239";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(kx, ky + 18);
+      ctx.lineTo(kx + swing, ky + 44);
+      ctx.stroke();
+      ctx.fillStyle = "#F5B82E";
+      ctx.beginPath();
+      ctx.arc(kx + swing, ky + 46, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      // 本体
+      ctx.fillStyle = "#9C6E44";
+      ctx.strokeStyle = "#6B4E37";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(kx, ky, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // 文字盤
+      ctx.fillStyle = "#FFFDF6";
+      ctx.beginPath();
+      ctx.arc(kx, ky, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#4E3828";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(kx, ky);
+      ctx.lineTo(kx, ky - 8);
+      ctx.moveTo(kx, ky);
+      ctx.lineTo(kx + 6, ky + 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // どんぐりの絵画
+    if (roomItems.includes("painting")) {
+      const px = W * 0.64;
+      const py = H * 0.14;
+      ctx.save();
+      ctx.fillStyle = "#D9A441";
+      ctx.strokeStyle = "#8C6214";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(px, py, 56, 46, 5);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#FFF8E7";
+      ctx.fillRect(px + 6, py + 6, 44, 34);
+      ctx.font = "22px sans-serif";
+      ctx.fillText("🌰", px + 17, py + 31);
+      ctx.restore();
+    }
+
+    // 小さな水槽
+    if (roomItems.includes("aquarium")) {
+      const ax = W * 0.77;
+      const ay = H * 0.61;
+      const fishX = ax + 24 + Math.sin(t * 2.2) * 14;
+      const bubbleY = ay + 32 - ((t * 18) % 24);
+      ctx.save();
+      ctx.fillStyle = "rgba(133, 212, 238, 0.55)";
+      ctx.strokeStyle = "#5B9DB5";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(ax, ay, 66, 44, 6);
+      ctx.fill();
+      ctx.stroke();
+      // 水草
+      ctx.strokeStyle = "#4D9A67";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(ax + 12, ay + 41);
+      ctx.quadraticCurveTo(ax + 8, ay + 28, ax + 14, ay + 18);
+      ctx.stroke();
+      // 泡
+      ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
+      ctx.beginPath();
+      ctx.arc(ax + 50, bubbleY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      // お魚
+      ctx.fillStyle = "#F08A4B";
+      ctx.beginPath();
+      ctx.ellipse(fishX, ay + 22, 8, 4.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 森のミニツリー
+    if (roomItems.includes("mini_tree")) {
+      const tx = W * 0.91;
+      const ty = H * 0.74;
+      ctx.save();
+      ctx.fillStyle = "#8C5A3C";
+      ctx.fillRect(tx - 6, ty - 16, 12, 16);
+      ctx.fillStyle = "#4E8B5B";
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 76);
+      ctx.lineTo(tx - 24, ty - 40);
+      ctx.lineTo(tx + 24, ty - 40);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(tx, ty - 56);
+      ctx.lineTo(tx - 28, ty - 16);
+      ctx.lineTo(tx + 28, ty - 16);
+      ctx.closePath();
+      ctx.fill();
+      // てっぺんの星
+      ctx.fillStyle = "#F5C443";
+      ctx.beginPath();
+      ctx.arc(tx, ty - 78, 5, 0, Math.PI * 2);
+      ctx.fill();
+      // オーナメント
+      ctx.fillStyle = "#F06A6A";
+      ctx.beginPath();
+      ctx.arc(tx - 8, ty - 34, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#FFD166";
+      ctx.beginPath();
+      ctx.arc(tx + 9, ty - 26, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   drawSpeedLines(ctx, W, H, t) {
@@ -3197,7 +3376,15 @@ class MofuCanvasRenderer {
 
     // ホイール背面サークル
     ctx.fillStyle =
-      style === "rainbow_wheel"
+      style === "galaxy_wheel"
+        ? "rgba(44, 52, 98, 0.72)"
+        : style === "crystal_wheel"
+        ? "rgba(214, 244, 255, 0.65)"
+        : style === "sakura_wheel"
+        ? "rgba(255, 232, 240, 0.65)"
+        : style === "honey_wheel"
+        ? "rgba(255, 242, 196, 0.65)"
+        : style === "rainbow_wheel"
         ? "rgba(255, 248, 240, 0.65)"
         : style === "star_wheel"
         ? "rgba(255, 246, 214, 0.55)"
@@ -3212,7 +3399,19 @@ class MofuCanvasRenderer {
     ctx.rotate(this.wheelAngle);
 
     const spokeColor =
-      style === "leaf_wheel" ? "#5F9465" : style === "star_wheel" ? "#D99A57" : "#A67C52";
+      style === "leaf_wheel"
+        ? "#5F9465"
+        : style === "sakura_wheel"
+        ? "#E88AA8"
+        : style === "honey_wheel"
+        ? "#E5A924"
+        : style === "crystal_wheel"
+        ? "#6AC5E8"
+        : style === "galaxy_wheel"
+        ? "#9FA8F0"
+        : style === "star_wheel"
+        ? "#D99A57"
+        : "#A67C52";
     const rainbowColors = ["#F06A6A", "#F5A623", "#F7D154", "#6B9B71", "#5DA9E9", "#8E7CC3", "#E67FB9", "#F06A6A"];
     ctx.lineWidth = 4;
     const spokeCount = 8;
@@ -3225,8 +3424,20 @@ class MofuCanvasRenderer {
       ctx.stroke();
     }
 
+    // ぎんがの回し車: 回転する星粒
+    if (style === "galaxy_wheel") {
+      ctx.fillStyle = "#FFE57F";
+      for (let i = 0; i < 8; i++) {
+        const ang = (Math.PI * 2 * i) / 8 + 0.35;
+        ctx.beginPath();
+        ctx.arc(Math.cos(ang) * (r * 0.62), Math.sin(ang) * (r * 0.62), 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     // リムの足場模様
-    ctx.strokeStyle = "rgba(121, 91, 69, 0.35)";
+    ctx.strokeStyle =
+      style === "galaxy_wheel" ? "rgba(255, 240, 180, 0.45)" : "rgba(121, 91, 69, 0.35)";
     ctx.lineWidth = 3;
     for (let i = 0; i < 24; i++) {
       const ang = (Math.PI * 2 * i) / 24;
@@ -3246,9 +3457,25 @@ class MofuCanvasRenderer {
       rg.addColorStop(0.75, "#5DA9E9");
       rg.addColorStop(1, "#C47AC0");
       ctx.strokeStyle = rg;
+    } else if (style === "galaxy_wheel") {
+      const gg = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      gg.addColorStop(0, "#3949AB");
+      gg.addColorStop(0.5, "#7E57C2");
+      gg.addColorStop(1, "#26C6DA");
+      ctx.strokeStyle = gg;
     } else {
       ctx.strokeStyle =
-        style === "leaf_wheel" ? "#4F7D55" : style === "star_wheel" ? "#C7873B" : "#795B45";
+        style === "leaf_wheel"
+          ? "#4F7D55"
+          : style === "sakura_wheel"
+          ? "#DF7699"
+          : style === "honey_wheel"
+          ? "#D6941A"
+          : style === "crystal_wheel"
+          ? "#49A8D1"
+          : style === "star_wheel"
+          ? "#C7873B"
+          : "#795B45";
     }
     ctx.lineWidth = 10;
     ctx.beginPath();
@@ -3260,7 +3487,16 @@ class MofuCanvasRenderer {
 
   drawWheelFrontHub(ctx, cx, cy, r, style) {
     ctx.save();
-    ctx.fillStyle = style === "star_wheel" || style === "rainbow_wheel" ? "#F4B942" : "#795B45";
+    ctx.fillStyle =
+      style === "star_wheel" || style === "rainbow_wheel" || style === "honey_wheel"
+        ? "#F4B942"
+        : style === "sakura_wheel"
+        ? "#E88AA8"
+        : style === "crystal_wheel"
+        ? "#5BBCE2"
+        : style === "galaxy_wheel"
+        ? "#6A5ACD"
+        : "#795B45";
     ctx.beginPath();
     ctx.arc(cx, cy, 11, 0, Math.PI * 2);
     ctx.fill();
@@ -3580,6 +3816,91 @@ class MofuCanvasRenderer {
       ctx.beginPath();
       ctx.arc(0, -21, 3.5, 0, Math.PI * 2);
       ctx.fill();
+    } else if (hatStyle === "straw_hat") {
+      ctx.fillStyle = "#F0D27A";
+      ctx.strokeStyle = "#B88C32";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -19, 20, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, -21, 11, Math.PI, 0);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#D9534F";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-10, -21);
+      ctx.lineTo(10, -21);
+      ctx.stroke();
+    } else if (hatStyle === "sunglasses") {
+      ctx.fillStyle = "#2E2E3A";
+      ctx.strokeStyle = "#F5C443";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.roundRect(-12, -10, 10, 7, 2);
+      ctx.roundRect(2, -10, 10, 7, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-2, -7);
+      ctx.lineTo(2, -7);
+      ctx.stroke();
+    } else if (hatStyle === "chef_hat") {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.strokeStyle = "#C9C0B5";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(-6, -28, 7, 0, Math.PI * 2);
+      ctx.arc(0, -31, 8, 0, Math.PI * 2);
+      ctx.arc(6, -28, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillRect(-9, -25, 18, 8);
+      ctx.strokeRect(-9, -25, 18, 8);
+    } else if (hatStyle === "headphone") {
+      ctx.strokeStyle = "#4A90E2";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -10, 17, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+      ctx.fillStyle = "#F06A6A";
+      ctx.beginPath();
+      ctx.ellipse(-16, -9, 4.5, 7, 0, 0, Math.PI * 2);
+      ctx.ellipse(16, -9, 4.5, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (hatStyle === "cat_ears") {
+      ctx.fillStyle = "#4E3828";
+      ctx.beginPath();
+      ctx.moveTo(-14, -18);
+      ctx.lineTo(-10, -33);
+      ctx.lineTo(-2, -21);
+      ctx.closePath();
+      ctx.moveTo(14, -18);
+      ctx.lineTo(10, -33);
+      ctx.lineTo(2, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#FFB5C2";
+      ctx.beginPath();
+      ctx.moveTo(-11, -20);
+      ctx.lineTo(-9, -29);
+      ctx.lineTo(-5, -21);
+      ctx.closePath();
+      ctx.moveTo(11, -20);
+      ctx.lineTo(9, -29);
+      ctx.lineTo(5, -21);
+      ctx.closePath();
+      ctx.fill();
+    } else if (hatStyle === "angel_halo") {
+      ctx.strokeStyle = "#FFD54F";
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = "rgba(255, 213, 79, 0.8)";
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.ellipse(0, -32, 13, 4.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
     } else if (hatStyle === "beret") {
       ctx.fillStyle = "#8C5A3C";
       ctx.strokeStyle = "#5C3822";

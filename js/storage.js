@@ -68,10 +68,15 @@ function getDefaultState() {
       version: SCHEMA_VERSION,
       foods: {
         acorn: 2,
+        apple: 0,
         walnut: 0,
+        chestnut: 0,
         nutset: 0,
+        honey_toast: 0,
         berry: 0,
+        acorn_cake: 0,
         golden_acorn: 0,
+        forest_parfait: 0,
       },
       unlockedHats: ["none"],
       unlockedWheels: ["wood"],
@@ -140,8 +145,12 @@ class StorageManager {
     if (!Array.isArray(this.player.claimedMilestones)) {
       this.player.claimedMilestones = [];
     }
-    if (this.inventory && this.inventory.foods && typeof this.inventory.foods.golden_acorn !== "number") {
-      this.inventory.foods.golden_acorn = 0;
+    if (this.inventory && this.inventory.foods) {
+      ["apple", "chestnut", "honey_toast", "acorn_cake", "golden_acorn", "forest_parfait"].forEach((fid) => {
+        if (typeof this.inventory.foods[fid] !== "number") {
+          this.inventory.foods[fid] = 0;
+        }
+      });
     }
     if (this.player.todayDate !== today) {
       this.player.todayDate = today;
